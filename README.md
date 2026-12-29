@@ -175,7 +175,7 @@ Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白
 | 触发方式 | 结果 |
 | --- | --- |
 | 推送到 `main` | 自动构建全部平台，产物在 [Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 保留 14 天 |
-| 手动运行 Run workflow | 可选择全部或任一平台。默认仅构建 |
+| 手动运行 Run workflow | 可选择全部或任一平台。默认仅构建。Apple 队列繁忙时可用 `apple_runner` 切换构建主机，输出架构保持不变 |
 | 推送 `vX.Y.Z` 标签 | 核对版本，全部平台通过后发布 GitHub Release |
 | 推送 `vX.Y.Z-alpha.1`、`vX.Y.Z-beta.1`、`vX.Y.Z-rc.1` 等标签 | 发布为预发布版，版本主体须与项目一致。安装文件沿用数值版本，后缀只用于区分 GitHub 发布渠道 |
 | 修复流水线后手动勾选 `publish` | 在 `main` 上选择 `all`，仅当应用与对应正式版标签一致时才补发。已有 Release 不会被覆盖 |

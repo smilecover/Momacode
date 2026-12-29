@@ -56,6 +56,14 @@ matrix = [dict(platform=p, id=name, runner=runner, target=t)
           for p, name, runner, t in targets if platform in ("all", p)]
 if not matrix:
     raise SystemExit("Unknown platform")
+apple_runner = os.environ.get("APPLE_RUNNER", "auto")
+if apple_runner != "auto":
+    if apple_runner not in ("macos-15-intel", "macos-26-intel", "macos-15", "macos-26"):
+        raise SystemExit("Unknown Apple runner")
+    for item in matrix:
+        if item["platform"] in ("macos", "ios"):
+            item["runner"] = apple_runner
+
 version = json.loads(Path("package.json").read_text())["version"]
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
     raise SystemExit("Expected a numeric project version")

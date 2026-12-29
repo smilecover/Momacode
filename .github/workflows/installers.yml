@@ -11,6 +11,11 @@ on:
         description: 构建平台
         options: [all, windows, android, macos, linux, ios, web]
         default: all
+      apple_runner:
+        type: choice
+        description: Apple 构建主机，队列繁忙时可切换。目标架构保持不变
+        options: [auto, macos-15-intel, macos-26-intel, macos-15, macos-26]
+        default: auto
       publish:
         type: boolean
         description: 发布已有版本标签的完整构建（仅限 main，且应用源码必须与标签一致）
@@ -47,6 +52,7 @@ jobs:
         id: plan
         env:
           PLATFORM: ${{ inputs.platform || 'all' }}
+          APPLE_RUNNER: ${{ inputs.apple_runner || 'auto' }}
           PUBLISH: ${{ inputs.publish }}
           REUSE_RUN: ${{ inputs.reuse_run }}
           GH_TOKEN: ${{ github.token }}
