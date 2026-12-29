@@ -1,0 +1,26 @@
+[package]
+name = "momacode"
+version = "0.1.0"
+description = "Momacode 编程语言学习软件"
+edition = "2024"
+
+[lib]
+name = "momacode_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

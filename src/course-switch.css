@@ -1,0 +1,193 @@
+.bar-content { gap: clamp(16px, 1.6vw, 23px); }
+nav { gap: clamp(14px, 1.6vw, 22px); }
+.bar-tools { gap: 12px; }
+.search-trigger { max-width: 170px; }
+.course-switch { display: flex; gap: 2px; padding: 4px; border-radius: 11px; background: var(--soft); }
+.course-switch a {
+  padding: 5px 9px; border-radius: 8px; font-size: 13px; font-weight: 650;
+  white-space: nowrap; color: var(--sub);
+}
+.course-switch a:hover { color: var(--ink); }
+.course-switch a[aria-current] { color: var(--accent); background: var(--paper); box-shadow: 0 1px 4px #213a5720; }
+.course-switch a:first-child[aria-current] { color: #d15118; }
+.dark .course-switch a:first-child[aria-current] { color: #ffae79; }
+.html-course .hero {
+  background-color: #fff0da; background-image: url(./assets/course/html-banner.png);
+  background-position-y: 1%;
+}
+.html-course .hero-content { color: #372535; }
+.html-course .hero em { color: #de551b; }
+.html-course .course-label { color: #a64518; }
+.html-course .hero p, .html-course .overall div { color: #65483e; }
+.html-course .overall progress { background: #9c501930; }
+.html-course .overall progress::-webkit-progress-value { background: #eb6024; }
+.html-course .start { background: #dd501c; box-shadow: 0 6px 14px #cd4c1f30; }
+.html-course .start:hover { background: #c54116; }
+.html-course .art { background-image: url(./assets/course/html-art.png); }
+.html-course .tone-1 { --wash:#ffe4c9; --hue:#cc5017; }
+.html-course .tone-4 { --wash:#d4f8eb; --hue:#008e6d; }
+.dark .html-course .hero {
+  background-color: #281d2c;
+  background-image: linear-gradient(90deg,#271b2c 1%,#352139ee 24%,#47244299 44%,#51233720 64%),url(./assets/course/html-banner.png);
+}
+.dark .html-course .hero-content { color: #fff; }
+.dark .html-course .hero em, .dark .html-course .course-label { color: #ffb581; }
+.dark .html-course .hero p, .dark .html-course .overall div { color: #fff0e4; }
+.dark .html-course .overall progress { background: #fbd9c555; }
+:is(.html-course,.css-course,.ts-course,.rust-course) .reading .explain { margin: 0 0 13px; line-height: 1.9; font-size: 14px; }
+.explain code { font: .94em/1.5 "Cascadia Mono", monospace; color: #b44619; padding: .05em .22em; background: #ff904118; border-radius: 5px; }
+.dark .explain code { color: #ffbc86; }
+.pitfall { border-left: 3px solid #f29451; font-size: 13px; padding-left: 11px; margin-block: 15px; }
+.pitfall strong { color: #cc521b; margin-right: 8px; }
+.dark .pitfall strong { color: #ffb786; }
+.jump-links { display: flex; gap: 18px; position: sticky; top: -30px; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--line); margin: -10px 0 15px; }
+.jump-links button { color: var(--text); font-weight: 600; font-size: 13px; }
+.jump-links button:hover, .jump-links button:focus { color: var(--accent); }
+:is(.html-course,.css-course,.ts-course,.rust-course) .reading { padding-top: 22px; scroll-padding-top: 54px; }
+:is(.html-course,.css-course,.ts-course,.rust-course) .reading .jump-links { top: -22px; }
+.check-task { color: var(--accent); margin-top: 9px; display: flex; justify-content: space-between; font-size: 13px; }
+.reference-link { margin-left: auto; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.reference-link:hover { text-decoration: underline; }
+.solution p { padding: 18px 25px; color: var(--text); line-height: 1.7; }
+.solution pre { overflow: auto; max-height: 53vh; background: #192333; color: #f0f3f8; padding: 18px 25px; margin: 0; font: 14px/1.75 "Cascadia Mono",monospace; }
+.output .tab-title { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; padding-left: 10px; color: var(--sub); font-size: 12px; font-weight: 400; border-left: 1px solid var(--line); }
+.output .run-status.pending { color: var(--sub); }
+.course-switch a[href="#css/home"][aria-current] { color: #305ad4; }
+.dark .course-switch a[href="#css/home"][aria-current] { color: #95baff; }
+.css-course .hero { background-color: #e8efff; background-image: url(./assets/course/css-banner.png); }
+.css-course .hero em, .css-course .course-label { color: #305ad4; }
+.css-course .overall progress::-webkit-progress-value { background: #4169ea; }
+.css-course .start { background: #365ddd; box-shadow: 0 6px 14px #3159dc30; }
+.css-course .start:hover { background: #214ac9; }
+.css-course .art { background-image: url(./assets/course/css-art.png); }
+.css-course .tone-1 { --wash:#d8eaff; --hue:#305ad4; }
+.css-course .tone-2 { --wash:#d4f8eb; --hue:#008e6d; }
+.css-course .explain code { color: #305ac6; background: #4976f51a; }
+.dark .css-course .hero {
+  background-color: #142044;
+  background-image: linear-gradient(90deg,#122143 1%,#152551ef 26%,#28356591 46%,transparent 67%),url(./assets/course/css-banner.png);
+}
+.dark .css-course .hero em, .dark .css-course .course-label, .dark .css-course .explain code { color: #a5c8ff; }
+.course-switch a[href="#ts/home"][aria-current] { color: #1764af; }
+.dark .course-switch a[href="#ts/home"][aria-current] { color: #93caff; }
+.ts-course .hero { background-color: #f8f4ed; background-image: url(./assets/course/ts-banner.png); }
+.ts-course .hero em, .ts-course .course-label { color: #175dab; }
+.ts-course .hero h1 { font-size: clamp(30px, 3.05vw, 42px); }
+.ts-course .overall progress::-webkit-progress-value { background: #2772cb; }
+.ts-course .start { background: #2069c1; box-shadow: 0 6px 14px #2367b728; }
+.ts-course .start:hover { background: #1254a4; }
+.ts-course .art { background-image: url(./assets/course/ts-art.png); }
+.ts-course .tone-1 { --wash:#fff0c7; --hue:#b97500; }
+.ts-course .tone-2 { --wash:#d4f8eb; --hue:#008e6d; }
+.ts-course .tone-4 { --wash:#d8eaff; --hue:#305ad4; }
+.ts-course .tone-6 { --wash:#ffe7d0; --hue:#df721f; }
+.ts-course .explain code { color: #175dab; background: #3783d51a; }
+.dark .ts-course .hero {
+  background-image: linear-gradient(90deg,#102139 1%,#102348f0 28%,#1529589c 44%,transparent 67%),url(./assets/course/ts-banner.png);
+}
+.dark .ts-course .hero em, .dark .ts-course .course-label, .dark .ts-course .explain code { color: #ffda75; }
+@media (max-width: 1350px) {
+  .search-trigger { width: 35px; justify-content: center; padding: 0; background: none; color: var(--text); }
+  .search-trigger svg { width: 20px; }
+  .search-trigger span, kbd { display: none; }
+}
+@media (min-width:721px) and (max-width:1170px) {
+  nav svg { display: none; }
+  nav, .bar-content { gap: 16px; }
+  .bar-tools { gap: 3px; }
+  .course-switch a { padding-inline: 7px; }
+}
+@media (max-width:880px) {
+  .brand { font-size: 19px; }
+  .css-course .hero::before { background: linear-gradient(90deg,#e3efff 0%,#eaf1ffbf 38%,transparent 64%); }
+  .dark .css-course .hero::before { background: linear-gradient(90deg,#15254b 0%,#15255199 40%,transparent 66%); }
+  .html-course .hero::before { background: linear-gradient(90deg,#fff1db 0%,#fff0d8a0 37%,transparent 56%); }
+  .dark .html-course .hero::before { background: linear-gradient(90deg,#281a2b 0%,#29192e90 38%,transparent 65%); }
+  .html-course .hero h1 { font-size: 28px; }
+}
+@media (max-width:990px) and (min-width:721px) {
+  .brand span { display: none; }
+}
+@media (max-width:720px) {
+  .bar-content { gap: 0; }
+  .course-switch { margin-left: 12px; }
+  .course-switch a { padding: 5px 7px; font-size: 12px; }
+  .html-course .hero h1 { font-size: 22px; }
+  .html-course .hero::before { background: linear-gradient(90deg,#fff2dd 1%,#fff2dded 29%,transparent 63%); }
+  :is(.html-course,.css-course,.ts-course,.rust-course) .reading .jump-links { top: var(--header); position: static; }
+}
+@media (max-width:575px) {
+  .brand span { display: none; }
+  .course-switch { margin-left: 8px; }
+  .html-course .hero::before { background: linear-gradient(90deg,#fff1dd 1%,#fff1dded 26%,#fff1ddb3 45%,transparent 70%); }
+}
+@media (max-width: 960px) {
+  .ts-course .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#f5f3ff 5%,#f6f1ffe0 36%,transparent 59%); }
+  .dark .ts-course .hero::before { background: linear-gradient(90deg,#122243 5%,#122243a0 42%,transparent 60%); }
+  .ts-course .hero h1 { font-size: 26px; }
+  .ts-course .hero p { max-width: 296px; }
+}
+@media (max-width: 720px) {
+  .ts-course .hero h1 { font-size: 21px; max-width: 240px; }
+}
+@media (max-width: 425px) {
+  .course-switch a { padding-inline: 4px; }
+  .bar-tools { gap: 0; }
+  .course-switch { margin-left: 3px; }
+}
+@media (max-width: 355px) {
+  .brand svg { width: 24px; }
+  .course-switch a { font-size: 11px; }
+  .bar-tools .icon-button, .bar-tools .search-trigger { width: 28px; }
+}
+.course-switch a[href="#rust/home"][aria-current] { color: #b64512; }
+.dark .course-switch a[href="#rust/home"][aria-current] { color: #ffad70; }
+.rust-course .hero { background-color: #fff1df; background-image: url(./assets/course/rust-banner.png); }
+.rust-course .hero em, .rust-course .course-label { color: #b94112; }
+.rust-course .hero-content { color: #341f2a; }
+.rust-course .overall progress::-webkit-progress-value { background: #da561d; }
+.rust-course .start { background: #ca4817; box-shadow: 0 6px 14px #b74d2728; }
+.rust-course .start:hover { background: #b03608; }
+.rust-course .art { background-image: url(./assets/course/rust-basics.png); }
+.rust-course :is(.tone-7,.tone-8,.tone-9,.tone-10,.tone-11,.tone-12) .art { background-image: url(./assets/course/rust-advanced.png); }
+.rust-course :is(.tone-1,.tone-7) { --wash:#ffe2c7; --hue:#bf4911; --x:0%; --y:0%; }
+.rust-course :is(.tone-2,.tone-8) { --wash:#d4f8eb; --hue:#008e6d; --x:50%; --y:0%; }
+.rust-course .tone-9 { --wash:#ebdfff; --hue:#8854dc; --x:100%; --y:0%; }
+.rust-course :is(.tone-4,.tone-10) { --wash:#d8eaff; --hue:#305ad4; --x:0%; --y:100%; }
+.rust-course .tone-11 { --wash:#ffdeec; --hue:#d9538b; --x:50%; --y:100%; }
+.rust-course .tone-12 { --wash:#fff0c7; --hue:#c97d00; --x:100%; --y:100%; }
+.dark .rust-course .hero {
+  background-image: linear-gradient(90deg,#2f1b27 1%,#482335f5 27%,#50243585 44%,transparent 67%),url(./assets/course/rust-banner.png);
+}
+.dark .rust-course .hero-content { color: #fff; }
+.dark .rust-course .hero em, .dark .rust-course .course-label { color: #ffbd80; }
+.rust-course .file b { padding: 3px 5px; border-radius: 5px; font-size: 11px; background: #fa8e56; color: #381a10; }
+.rust-output .test-row b { font: 600 12px/22px monospace; color: var(--sub); }
+.rust-output .test-row { padding: 6px 0; }
+.rust-output .test-row p { display: inline; margin-left: 12px; }
+@media (max-width: 960px) {
+  .rust-course .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#fff2e3 10%,#fff2e3db 36%,transparent 61%); }
+  .dark .rust-course .hero::before { background: linear-gradient(90deg,#301f2d 5%,#301f2dc0 42%,transparent 63%); }
+  .rust-course .hero h1 { font-size: 26px; }
+}
+@media (min-width:721px) and (max-width:800px) {
+  .course-switch a { padding-inline: 5px; }
+  nav, .bar-content { gap: 10px; }
+}
+@media (max-width: 720px) {
+  .rust-course .hero h1 { font-size: 21px; }
+}
+@media (max-width: 480px) {
+  .course-switch a { padding-inline: 4px; }
+  .course-switch { margin-left: 4px; }
+  .course-switch a { font-size: 11px; }
+  .bar-tools { gap: 0; }
+}
+@media (max-width: 392px) {
+  .bar-content .brand { display: none; }
+  .course-switch { margin: 0; }
+}
+@media (max-width: 346px) {
+  .course-switch a { padding-inline: 3px; }
+  .bar-tools .profile { width: 30px; height: 30px; }
+}
