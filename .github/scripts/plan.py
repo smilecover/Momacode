@@ -7,15 +7,15 @@ import subprocess
 import tomllib
 
 
-def verify_source(commit):
+def verify_source(commit, reference="HEAD"):
     # CI-only fixes must not silently change the code behind a release tag.
-    subprocess.run(["git", "diff", "--exit-code", "--quiet", commit, "HEAD",
+    subprocess.run(["git", "diff", "--exit-code", "--quiet", commit, reference,
                     "--", ".", ":(exclude).github", ":(exclude)docs", ":(exclude)README.md",
                     ":(exclude)scripts/check-installer.mjs"], check=True)
 
 
-def previous_builds(run_id):
-    """Reuse only successful, unexpired installers built on this repository's main."""
+def previous_builds(run_id, release_only=False):
+    """Only accept unexpired artifacts from successful jobs in a trusted run."""
     if not re.fullmatch(r"[0-9]+", run_id):
         raise SystemExit("Expected a numeric Actions run ID")
     repo = os.environ["GITHUB_REPOSITORY"]
@@ -26,15 +26,21 @@ def previous_builds(run_id):
         ]))
 
     run = api("")
-    if (run["head_repository"]["full_name"] != repo or run["head_branch"] != "main"
+    source = run["head_sha"]
+    recorded = json.loads(subprocess.check_output(["git", "show", source + ":package.json"]))["version"]
+    source_tag = "v" + recorded
+    if not re.fullmatch(r"v\d+\.\d+\.\d+", source_tag):
+        raise SystemExit("Expected a stable version")
+    allowed = ("main", source_tag) if release_only else ("main",)
+    if (run["head_repository"]["full_name"] != repo or run["head_branch"] not in allowed
             or run["event"] not in ("push", "workflow_dispatch")
             or run["path"] != ".github/workflows/installers.yml"):
-        raise SystemExit("Expected an installer run on this repository's main branch")
-    subprocess.run(["git", "merge-base", "--is-ancestor", run["head_sha"], "HEAD"], check=True)
-    verify_source(run["head_sha"])
+        raise SystemExit("Expected an installer run on main or its version tag")
+    subprocess.run(["git", "merge-base", "--is-ancestor", source, "HEAD"], check=True)
+    verify_source(source, "refs/tags/" + source_tag if release_only else "HEAD")
     passed = {j["name"] for j in api("/jobs?per_page=100")["jobs"] if j["conclusion"] == "success"}
     available = {a["name"] for a in api("/artifacts?per_page=100")["artifacts"] if not a["expired"]}
-    return passed & available
+    return recorded, passed & available
 
 
 targets = [
@@ -88,21 +94,35 @@ elif os.environ.get("PUBLISH") == "true":
     publish = True
 
 reuse = os.environ.get("REUSE_RUN", "")
-if reuse:
+release_only = os.environ.get("RELEASE_ONLY", "")
+if release_only:
+    if (os.environ["GITHUB_REF"] != "refs/heads/main" or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch"
+            or platform != "all" or reuse or publish):
+        raise SystemExit("Choose main and all, without any other recovery option")
+    version, verified = previous_builds(release_only, True)
+    tag = "v" + version
+    missing = {item["id"] for item in matrix} - verified - {"iOS-simulator-x86_64"}
+    if missing:
+        raise SystemExit(f"Required verified builds missing: {missing}")
+    publish = True
+elif reuse:
     if not publish or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch":
         raise SystemExit("Reuse is only available during explicit release recovery")
-    verified = previous_builds(reuse)
+    _, verified = previous_builds(reuse)
     # Always rebuild Web as a fast smoke check, and keep a non-empty matrix.
     for item in matrix:
         if item["id"] in verified and item["platform"] != "web":
             item["reuse"] = True
             item["runner"] = "ubuntu-24.04"
 
+if publish:
+    matrix = [item for item in matrix if item["id"] != "iOS-simulator-x86_64"]
+
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
     # A tag push builds every platform. Avoid compiling the same revision twice.
     branch_push = os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "branch"
     tags = subprocess.check_output(["git", "tag", "--points-at", "HEAD"], text=True).splitlines()
     duplicate = branch_push and any(re.fullmatch("v" + re.escape(version) + r"(-(alpha|beta|rc)\.\d+)?", t) for t in tags)
-    print("build=" + str(not duplicate).lower(), file=f)
+    print("build=" + str(not duplicate and not release_only).lower(), file=f)
     print("version=" + version, "tag=" + tag, "publish=" + str(publish).lower(),
           "matrix=" + json.dumps({"include": matrix}), sep="\n", file=f)

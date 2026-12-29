@@ -185,9 +185,10 @@ Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白
 | --- | --- |
 | 推送到 `main` | 自动构建全部平台，产物在 [Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 保留 14 天 |
 | 手动运行 Run workflow | 可选择全部或任一平台。默认仅构建。Apple 队列繁忙时可用 `apple_runner` 切换构建主机，输出架构保持不变 |
-| 推送 `vX.Y.Z` 标签 | 核对版本，全部平台通过后发布 GitHub Release |
+| 推送 `vX.Y.Z` 标签 | 核对版本，所有安装包通过后发布 GitHub Release。Intel iOS 模拟器压缩包在发布后单独构建，并附独立的 SHA-256 校验文件 |
 | 推送 `vX.Y.Z-alpha.1`、`vX.Y.Z-beta.1`、`vX.Y.Z-rc.1` 等标签 | 发布为预发布版，版本主体须与项目一致。安装文件沿用数值版本，后缀只用于区分 GitHub 发布渠道 |
 | 修复流水线后手动勾选 `publish` | 在 `main` 上选择 `all`，仅当应用与对应正式版标签一致时才补发。已有 Release 不会被覆盖 |
+| 单独填写 `release_only` | 在 `main` 上选择 `all`，输入已有的安装包工作流运行编号。核对来源、标签源码、各平台验证结果和产物有效期后，仅执行发布和 Intel 模拟器补充步骤 |
 
 如果只修复了构建脚本，可在补发时填写 `reuse_run`，值为此前 `main` 构建页面地址末尾的运行编号。工作流检查仓库、分支、应用源码和各任务状态，仅复用成功且未过期的产物。Web 包始终重新构建。修改已通过平台的打包逻辑后，请留空该字段以重新构建全部平台。
 
