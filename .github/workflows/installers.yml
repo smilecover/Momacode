@@ -37,16 +37,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: installers-${{ github.ref }}-${{ github.event_name }}-${{ inputs.platform }}-${{ inputs.release_only }}-${{ inputs.simulator_tag }}
-  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+  group: installers-${{ github.ref }}-${{ github.event_name }}-${{ github.sha }}-${{ inputs.platform }}-${{ inputs.release_only }}-${{ inputs.simulator_tag }}
 
 jobs:
   prepare:
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write
       actions: read
     outputs:
+      commit: ${{ steps.plan.outputs.commit }}
       build: ${{ steps.plan.outputs.build }}
       version: ${{ steps.plan.outputs.version }}
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -55,8 +55,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           fetch-depth: 0
+      - name: Test versioning with a temporary Git remote
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 -B .github/scripts/test_versioning.py
       - name: Verify version and choose targets
         id: plan
         env:
@@ -67,7 +70,7 @@ jobs:
           RELEASE_ONLY: ${{ inputs.release_only }}
           SIMULATOR_TAG: ${{ inputs.simulator_tag }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/plan.py
+        run: python3 -B .github/scripts/plan.py
 
   build:
     name: ${{ matrix.id }}
@@ -100,6 +103,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ !matrix.reuse }}
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !matrix.reuse }}
@@ -154,6 +158,9 @@ jobs:
           retention-days: 14
 
   release:
+    concurrency:
+      group: momacode-public-release
+      queue: max
     if: >-
       !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.publish == 'true' &&
       (needs.build.result == 'success' || (inputs.release_only && needs.build.result == 'skipped'))
@@ -165,6 +172,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
           sparse-checkout: .github
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

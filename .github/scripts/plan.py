@@ -1,10 +1,9 @@
 """Select runner-native architectures and verify that a release matches its tag."""
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
-import tomllib
+from versioning import git, prepare_main, read_version, release_commit
 
 
 def verify_source(commit, reference="HEAD"):
@@ -27,6 +26,10 @@ def previous_builds(run_id, release_only=False):
 
     run = api("")
     source = run["head_sha"]
+    if run["event"] == "push" and run["head_branch"] == "main":
+        generated = release_commit(run_id, source)
+        if generated:
+            source = generated[1]
     recorded = json.loads(subprocess.check_output(["git", "show", source + ":package.json"]))["version"]
     source_tag = "v" + recorded
     if not re.fullmatch(r"v\d+\.\d+\.\d+", source_tag):
@@ -92,18 +95,19 @@ if supplement:
         print("build=false", "publish=false", "version=" + version, "tag=" + supplement, sep="\n", file=f)
     raise SystemExit(0)
 
-version = json.loads(Path("package.json").read_text())["version"]
-if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-    raise SystemExit("Expected a numeric project version")
-cargo = tomllib.loads(Path("src-tauri/Cargo.toml").read_text())
-lock = tomllib.loads(Path("src-tauri/Cargo.lock").read_text())
-app = next(p for p in lock["package"] if p["name"] == "momacode")
-config = json.loads(Path("src-tauri/tauri.conf.json").read_text())
-if not version == config["version"] == cargo["package"]["version"] == app["version"]:
-    raise SystemExit("Mismatched npm, Tauri or Cargo version")
-
+branch_push = os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF"] == "refs/heads/main"
+automatic = prepare_main() if branch_push else None
+version = read_version()
 tag = "v" + version
-publish = False
+publish = bool(automatic)
+if automatic and int(os.environ.get("GITHUB_RUN_ATTEMPT", "1")) > 1:
+    published = subprocess.check_output([
+        "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",
+        "--paginate", "--jq", ".[] | select(.draft == false) | .tag_name"
+    ], text=True).splitlines()
+    if tag in published:
+        print(f"{tag} is already published, skipping this retry.")
+        publish = False
 if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "tag":
     tag = os.environ["GITHUB_REF_NAME"]
     if not re.fullmatch("v" + re.escape(version) + r"(-(alpha|beta|rc)\.\d+)?", tag):
@@ -141,10 +145,7 @@ if publish:
     matrix = [item for item in matrix if item["id"] != "iOS-simulator-x86_64"]
 
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-    # A tag push builds every platform. Avoid compiling the same revision twice.
-    branch_push = os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "branch"
-    tags = subprocess.check_output(["git", "tag", "--points-at", "HEAD"], text=True).splitlines()
-    duplicate = branch_push and any(re.fullmatch("v" + re.escape(version) + r"(-(alpha|beta|rc)\.\d+)?", t) for t in tags)
-    print("build=" + str(not duplicate and not release_only).lower(), file=f)
+    print("commit=" + git("rev-parse", "HEAD"), file=f)
+    print("build=" + str((not branch_push or publish) and not release_only).lower(), file=f)
     print("version=" + version, "tag=" + tag, "publish=" + str(publish).lower(),
           "matrix=" + json.dumps({"include": matrix}), sep="\n", file=f)
