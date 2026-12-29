@@ -53,7 +53,7 @@ targets = [
     ("macos", "macOS-universal", "macos-26", ""),
     ("ios", "iOS-device-unsigned", "macos-26", "aarch64"),
     ("ios", "iOS-simulator-arm64", "macos-26", "aarch64-sim"),
-    ("ios", "iOS-simulator-x86_64", "macos-26", "x86_64"),
+    ("ios", "iOS-simulator-x86_64", "macos-15-intel", "x86_64"),
     ("web", "Web", "ubuntu-24.04", ""),
 ]
 
@@ -67,8 +67,30 @@ if apple_runner != "auto":
     if apple_runner not in ("macos-15-intel", "macos-26-intel", "macos-15", "macos-26"):
         raise SystemExit("Unknown Apple runner")
     for item in matrix:
-        if item["platform"] in ("macos", "ios"):
+        if item["platform"] in ("macos", "ios") and not item["id"].startswith("iOS-simulator-"):
             item["runner"] = apple_runner
+
+# Simulator binaries follow the host architecture in Tauri's Xcode build phase.
+# Allow a failed supplement to be retried independently of a published release.
+supplement = os.environ.get("SIMULATOR_TAG", "")
+if supplement:
+    if (os.environ["GITHUB_REF"] != "refs/heads/main" or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch"
+            or not re.fullmatch(r"v\d+\.\d+\.\d+(-(alpha|beta|rc)\.\d+)?", supplement)
+            or os.environ.get("PUBLISH") == "true" or os.environ.get("RELEASE_ONLY") or os.environ.get("REUSE_RUN")):
+        raise SystemExit("Select main and an existing release tag without other recovery options")
+    ref = "refs/tags/" + supplement
+    subprocess.run(["git", "merge-base", "--is-ancestor", ref, "HEAD"], check=True)
+    release = json.loads(subprocess.check_output([
+        "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/tags/{supplement}"
+    ]))
+    version = json.loads(subprocess.check_output(["git", "show", ref + ":package.json"]))["version"]
+    name = f"Momacode-{version}-iOS-simulator-x86_64.app.zip"
+    if (release["draft"] or release["tag_name"] != supplement or version != supplement[1:].split("-")[0]
+            or any(asset["name"] in (name, name + ".sha256") for asset in release["assets"])):
+        raise SystemExit("Missing release, incorrect version or existing simulator asset")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+        print("build=false", "publish=false", "version=" + version, "tag=" + supplement, sep="\n", file=f)
+    raise SystemExit(0)
 
 version = json.loads(Path("package.json").read_text())["version"]
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):

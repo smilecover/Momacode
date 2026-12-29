@@ -28,12 +28,16 @@ on:
         type: string
         description: 仅从已验证的完整安装包补发，填写原运行编号。无需勾选其他补发选项
         required: false
+      simulator_tag:
+        type: string
+        description: 只为已发布的版本补充 Intel iOS 模拟器包，填写 v 开头的版本标签
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: installers-${{ github.ref }}-${{ github.event_name }}-${{ inputs.platform }}-${{ inputs.release_only }}
+  group: installers-${{ github.ref }}-${{ github.event_name }}-${{ inputs.platform }}-${{ inputs.release_only }}-${{ inputs.simulator_tag }}
   cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
 jobs:
@@ -61,6 +65,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
           REUSE_RUN: ${{ inputs.reuse_run }}
           RELEASE_ONLY: ${{ inputs.release_only }}
+          SIMULATOR_TAG: ${{ inputs.simulator_tag }}
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/plan.py
 
@@ -194,8 +199,10 @@ jobs:
   intel-simulator:
     name: Intel iOS simulator (supplement)
     needs: [prepare, release]
-    if: "!cancelled() && needs.release.result == 'success'"
-    runs-on: macos-15
+    if: >-
+      !cancelled() && needs.prepare.result == 'success' &&
+      (needs.release.result == 'success' || (inputs.simulator_tag && needs.release.result == 'skipped'))
+    runs-on: macos-15-intel
     timeout-minutes: 45
     permissions:
       contents: write
