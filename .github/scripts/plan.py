@@ -96,18 +96,17 @@ if supplement:
     raise SystemExit(0)
 
 branch_push = os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF"] == "refs/heads/main"
-automatic = prepare_main() if branch_push else None
+build, publish = prepare_main() if branch_push else (True, False)
 version = read_version()
 tag = "v" + version
-publish = bool(automatic)
-if automatic and int(os.environ.get("GITHUB_RUN_ATTEMPT", "1")) > 1:
+if branch_push and publish and int(os.environ.get("GITHUB_RUN_ATTEMPT", "1")) > 1:
     published = subprocess.check_output([
         "gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=100",
         "--paginate", "--jq", ".[] | select(.draft == false) | .tag_name"
     ], text=True).splitlines()
     if tag in published:
         print(f"{tag} is already published, skipping this retry.")
-        publish = False
+        build = publish = False
 if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "tag":
     tag = os.environ["GITHUB_REF_NAME"]
     if not re.fullmatch("v" + re.escape(version) + r"(-(alpha|beta|rc)\.\d+)?", tag):
@@ -146,6 +145,6 @@ if publish:
 
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
     print("commit=" + git("rev-parse", "HEAD"), file=f)
-    print("build=" + str((not branch_push or publish) and not release_only).lower(), file=f)
+    print("build=" + str(build and not release_only).lower(), file=f)
     print("version=" + version, "tag=" + tag, "publish=" + str(publish).lower(),
           "matrix=" + json.dumps({"include": matrix}), sep="\n", file=f)

@@ -64,6 +64,7 @@ jobs:
         id: plan
         env:
           PLATFORM: ${{ inputs.platform || 'all' }}
+          BEFORE_SHA: ${{ github.event.before }}
           APPLE_RUNNER: ${{ inputs.apple_runner || 'auto' }}
           PUBLISH: ${{ inputs.publish }}
           REUSE_RUN: ${{ inputs.reuse_run }}

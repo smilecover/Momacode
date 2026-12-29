@@ -1,4 +1,4 @@
-"""Create one version commit and annotated tag per push to main."""
+"""Use package.json as the release version. Only a version increase publishes."""
 import json
 import os
 from pathlib import Path
@@ -16,38 +16,45 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True, encoding="utf-8").strip()
 
 
-def read_version():
+def versions():
     package, config, cargo, lock = (Path(name).read_text(encoding="utf-8") for name in FILES)
     version = json.loads(package)["version"]
     app, = [p for p in tomllib.loads(lock)["package"] if p["name"] == "momacode"]
     if not re.fullmatch(STABLE, version):
         raise SystemExit("Expected a numeric project version")
-    if not version == json.loads(config)["version"] == tomllib.loads(cargo)["package"]["version"] == app["version"]:
+    return version, json.loads(config)["version"], tomllib.loads(cargo)["package"]["version"], app["version"]
+
+
+def read_version():
+    values = versions()
+    if len(set(values)) != 1:
         raise SystemExit("Mismatched npm, Tauri or Cargo version")
-    return version
+    return values[0]
 
 
-def next_version(current, tags):
+def should_publish(current, before, tags):
     def numbers(version):
         return tuple(map(int, version.split(".")))
 
+    if current == before:
+        return False
     stable = [numbers(t[1:]) for t in tags if re.fullmatch("v" + STABLE, t)]
-    # A deliberate version increase (e.g. 0.7.0) takes precedence.
-    if stable and numbers(current) > max(stable):
-        return current
-    major, minor, patch = max([numbers(current), *stable])
-    return f"{major}.{minor}.{patch + 1}"
+    if numbers(current) <= max([numbers(before), *stable]):
+        raise SystemExit("Choose a package.json version higher than the previous version and all stable tags")
+    return True
 
 
-def write_version(old, new):
+def sync_version():
+    new, *native = versions()
     patterns = [
-        r'^(\s*"version"\s*:\s*")',
         r'^(\s*"version"\s*:\s*")',
         r'^(\[package\]\s+name = "momacode"\s+version = ")',
         r'^(\[\[package\]\]\s+name = "momacode"\s+version = ")',
     ]
     updated = {}
-    for name, prefix in zip(FILES, patterns):
+    for name, prefix, old in zip(FILES[1:], patterns, native):
+        if old == new:
+            continue
         path = Path(name)
         text = path.read_bytes().decode("utf-8")
         result, count = re.subn(prefix + re.escape(old) + '"', rf'\g<1>{new}"', text, flags=re.M)
@@ -58,6 +65,7 @@ def write_version(old, new):
         path.write_bytes(text.encode("utf-8"))
     if read_version() != new:
         raise SystemExit("Unable to synchronize app versions")
+    return list(map(str, updated))
 
 
 def release_commit(run_id, source):
@@ -69,13 +77,14 @@ def release_commit(run_id, source):
         if subject == marker and re.fullmatch("v" + STABLE, tag):
             commit = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
             if commit != source and (git("rev-parse", commit + "^") != source or
-                                     set(git("diff", "--name-only", source, commit).splitlines()) != set(FILES)):
+                                     not set(git("diff", "--name-only", source, commit).splitlines()) <= set(FILES)):
                 raise SystemExit("Unexpected changes in the automatic version commit")
             return tag, commit
     return None
 
 
 def prepare_main():
+    """Return (build, publish) for the pushed revision."""
     source = git("rev-parse", "HEAD")
     if source != os.environ["GITHUB_SHA"]:
         raise SystemExit("Expected the exact pushed commit")
@@ -86,23 +95,29 @@ def prepare_main():
         git("checkout", "--detach", commit)
         if tag != "v" + read_version():
             raise SystemExit("Tag does not match its version commit")
-        return tag
+        return True, True
     if any(re.fullmatch(TAG, tag) for tag in git("tag", "--points-at", source).splitlines()):
         print("An explicit tag already handles this push.")
-        return None
+        return False, False
     if git("ls-remote", "origin", "refs/heads/main").split()[0] != source:
         print("A newer push has already superseded this commit.")
-        return None
-    current = read_version()
-    version = next_version(current, git("tag", "--list", "v*").splitlines())
+        return False, False
+    before = os.environ["BEFORE_SHA"]
+    if not re.fullmatch(r"[0-9a-f]{40}", before) or before == "0" * 40:
+        raise SystemExit("Expected the previous main commit for a version comparison")
+    old = json.loads(git("show", before + ":package.json"))["version"]
+    version = versions()[0]
+    if not should_publish(version, old, git("tag", "--list", "v*").splitlines()):
+        print(f"package.json version {version} is unchanged. Build only.")
+        return True, False
     tag = "v" + version
     identity = ("-c", "user.name=github-actions[bot]",
                 "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com")
-    if current != version:
-        write_version(current, version)
-        git(*identity, "commit", "-m", f"Momacode {tag}", "--", *FILES)
+    changed = sync_version()
+    if changed:
+        git(*identity, "commit", "-m", f"Momacode {tag}", "--", *changed)
     git(*identity, "tag", "-a", tag, "-m", f"Momacode Actions run {run_id} from {source}")
     # Fast-forward only. A racing push or an existing tag rejects both refs.
     git("push", "--atomic", "origin", "HEAD:refs/heads/main", f"refs/tags/{tag}")
     print(f"Created {tag} at {git('rev-parse', 'HEAD')}")
-    return tag
+    return True, True

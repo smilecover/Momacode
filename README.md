@@ -183,7 +183,7 @@ Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白
 
 | 触发方式 | 结果 |
 | --- | --- |
-| 推送到 `main` | 自动递增补丁版本号，同步版本文件并打标签。所有主要平台验证通过后，自动公开发布到 GitHub Releases。构建产物另在 [Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 保留 14 天 |
+| 推送到 `main` | 版本不变时只构建，产物在 [Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 保留 14 天。提高 `package.json` 版本时自动同步版本、打标签并在各平台验证通过后公开发布 |
 | 手动运行 Run workflow | 可选择全部或任一平台。默认仅构建。Apple 队列繁忙时可用 `apple_runner` 切换构建主机，输出架构保持不变 |
 | 推送 `vX.Y.Z` 标签 | 核对版本，所有安装包通过后发布 GitHub Release。Intel iOS 模拟器压缩包在发布后单独构建，并附独立的 SHA-256 校验文件 |
 | 推送 `vX.Y.Z-alpha.1`、`vX.Y.Z-beta.1`、`vX.Y.Z-rc.1` 等标签 | 发布为预发布版，版本主体须与项目一致。安装文件沿用数值版本，后缀只用于区分 GitHub 发布渠道 |
@@ -193,19 +193,25 @@ Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白
 
 如果只修复了构建脚本，可在补发时填写 `reuse_run`，值为此前 `main` 构建页面地址末尾的运行编号。工作流检查仓库、分支、应用源码和各任务状态，仅复用成功且未过期的产物。Web 包始终重新构建。修改已通过平台的打包逻辑后，请留空该字段以重新构建全部平台。
 
-日常发布只需将提交推送到 `main`。例如当前正式版为 `0.6.1`，下次推送会自动产生 `v0.6.2`。工作流将版本写入 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 和 `src-tauri/Cargo.lock`，一次性推送版本提交和标签。所有构建使用同一个版本提交，签名和更新清单使用同一个版本号。自动提交不会再次触发构建。
+### 发布正式版
+
+只需修改 [package.json 的 version](./package.json#L4) 并推送到 `main`。例如从 `0.6.2` 改为 `0.6.3` 或 `0.7.0`。填写三段数字，无需加 `v`。如果一次推送包含多个提交，工作流会对比推送前后的版本号。版本未变时只构建，版本回退或复用已有正式版标签时停止发布。
+
+版本提高后，GitHub Actions 自动同步 `src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 和 `src-tauri/Cargo.lock` 中的应用版本，将同步提交和标签一起推送。所有构建使用同一提交，签名和更新清单沿用手动填写的版本号。自动提交不会再次触发构建。
 
 远端会多出一个版本提交。每次开始新工作前，先用 `git pull --ff-only origin main` 同步。如果已经在本地提交了改动，可以用 `git pull --rebase origin main` 同步后再推送。只改文档且不想发布时，可在提交信息中加入 `[skip ci]`。
 
-如果需要指定大版本或小版本，提交前将上述四处同步改为更高版本（如 `0.7.0`），工作流会保留该版本。需要手动打标签或发布预发布版时，将分支与匹配的标签一同推送，避免重复构建。
+如遇构建失败，在原工作流选择 **Re-run failed jobs**，继续使用已生成的标签。正式版附件会逐项核对 SHA-256 后再对外公开。如果较旧版本的构建晚于新版完成，更新入口仍指向较新的正式版。
+
+### 手动推送预发布标签
+
+只有手动打标签时才需要先保证仓库内四处版本一致。将分支与匹配的标签一同推送，避免重复构建。
 
 ```powershell
 $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
 git tag "v$version-rc.1"
 git push --atomic origin main "v$version-rc.1"
 ```
-
-如遇构建失败，在原工作流选择 **Re-run failed jobs**，继续使用已生成的标签。正式版附件会逐项核对 SHA-256 后再对外公开。如果较旧版本的构建晚于新版完成，更新入口仍指向较新的正式版。
 
 安卓签名使用仓库 Actions Secrets 中的 `MOMACODE_ANDROID_KEYSTORE_BASE64` 和 `MOMACODE_ANDROID_PASSWORD`。前者是别名为 `momacode` 的 PKCS12 文件的 Base64 内容，后者是密钥库与私钥共用的密码。工作流核对签名证书指纹、应用 ID、版本及四种架构。源码不包含密钥库或密码。Windows 安装包会校验架构与 NSIS 完整性。
 
