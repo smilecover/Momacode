@@ -14,6 +14,7 @@ if [[ $BUILD_ID == macOS-universal ]]; then
   cp "$root"/dmg/*.dmg "$prefix.dmg"
   hdiutil verify "$prefix.dmg"
   ditto -c -k --keepParent "$app" "$prefix.app.zip"
+  COPYFILE_DISABLE=1 tar -czf "$prefix.app.tar.gz" -C "$root/macos" "$(basename "$app")"
   exit
 fi
 

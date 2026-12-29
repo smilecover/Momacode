@@ -8,11 +8,12 @@ assets=(
   "$prefix"-Android-{universal,arm64-v8a,armeabi-v7a,x86,x86_64}.apk
   "$prefix-Android-universal.aab"
   "$prefix"-Linux-{x64,arm64}.{AppImage,deb,rpm}
-  "$prefix"-macOS-universal.{dmg,app.zip}
+  "$prefix"-macOS-universal.{dmg,app.zip,app.tar.gz}
   "$prefix"-iOS-simulator-{arm64,x86_64}.app.zip
   "$prefix-iOS-device-unsigned.ipa"
   "$prefix-Web.zip"
 )
+if [[ $RELEASE_TAG != *-* ]]; then assets+=(latest.json); fi
 for asset in "${assets[@]}"; do test -s "$asset"; done
 sha256sum "${assets[@]}" > SHA256SUMS.txt
 flags=()

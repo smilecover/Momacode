@@ -47,7 +47,7 @@ targets = [
     ("macos", "macOS-universal", "macos-26", ""),
     ("ios", "iOS-device-unsigned", "macos-26", "aarch64"),
     ("ios", "iOS-simulator-arm64", "macos-26", "aarch64-sim"),
-    ("ios", "iOS-simulator-x86_64", "macos-15-intel", "x86_64"),
+    ("ios", "iOS-simulator-x86_64", "macos-26", "x86_64"),
     ("web", "Web", "ubuntu-24.04", ""),
 ]
 
@@ -99,5 +99,10 @@ if reuse:
             item["runner"] = "ubuntu-24.04"
 
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+    # A tag push builds every platform. Avoid compiling the same revision twice.
+    branch_push = os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] == "branch"
+    tags = subprocess.check_output(["git", "tag", "--points-at", "HEAD"], text=True).splitlines()
+    duplicate = branch_push and any(re.fullmatch("v" + re.escape(version) + r"(-(alpha|beta|rc)\.\d+)?", t) for t in tags)
+    print("build=" + str(not duplicate).lower(), file=f)
     print("version=" + version, "tag=" + tag, "publish=" + str(publish).lower(),
           "matrix=" + json.dumps({"include": matrix}), sep="\n", file=f)

@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   ArrowRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, GraduationCap,
-  House, Layers, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X,
+  House, Layers, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X, CloudDownload,
   AppWindow, Braces, CodeXml, Boxes, Cpu, FileCode2, Feather, Hexagon, Palette, PanelsTopLeft, Zap,
 } from '@lucide/vue'
 import { isTauri } from '@tauri-apps/api/core'
@@ -14,6 +14,8 @@ import {
 import ChapterCard from './components/ChapterCard.vue'
 import LessonList from './components/LessonList.vue'
 import WindowControls from './components/WindowControls.vue'
+import UpdatePanel from './components/UpdatePanel.vue'
+import { available, currentVersion, installing, scheduleChecks } from './updates'
 import './style.css'
 import './course-switch.css'
 import './window.css'
@@ -45,9 +47,9 @@ const activeTab = computed(() => Math.max(0, navigation.value.findIndex(tab =>
   tab.page === (page.value === 'lesson' ? 'catalog' : page.value))))
 const expanded = ref<number[]>([Number(selected.value) || resume.value.chapter])
 const dialog = ref<HTMLDialogElement>()
-type Modal = 'search' | 'stats' | 'courses'
+type Modal = 'search' | 'stats' | 'courses' | 'updates'
 const modal = ref<Modal | null>(null)
-const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程' }
+const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新' }
 const searchField = ref<HTMLInputElement>()
 const query = ref('')
 const matches = computed(() => {
@@ -99,12 +101,15 @@ async function navigate() {
     document.getElementById('chapter-' + selected.value)?.scrollIntoView({ block: 'nearest' })
   }
 }
+let stopChecks: (() => void) | undefined
 onMounted(() => {
+  stopChecks = scheduleChecks()
   window.addEventListener('hashchange', navigate)
   window.addEventListener('keydown', onKey)
   navigate()
 })
 onUnmounted(() => {
+  stopChecks?.()
   window.removeEventListener('hashchange', navigate)
   window.removeEventListener('keydown', onKey)
 })
@@ -150,7 +155,9 @@ onUnmounted(() => {
           :title="settings.dark ? '切换到浅色模式' : '切换到深色模式'">
           <Sun v-if="settings.dark" /><Moon v-else />
         </button>
-        <button class="profile" title="我的学习记录" @click="openModal('stats')">
+        <button v-if="framed" class="icon-button update-shortcut" :class="{ notified: available }"
+          title="软件更新" aria-label="软件更新" @click="openModal('updates')"><CloudDownload /></button>
+        <button class="profile" :class="{ notified: available }" title="我的学习记录与软件更新" @click="openModal('stats')">
           <img src="/momacode.png" alt="我的学习记录">
         </button>
       </div>
@@ -234,7 +241,7 @@ onUnmounted(() => {
   </div>
 
   <dialog ref="dialog" class="overlay" :class="{ 'course-sheet': modal === 'courses' }"
-    @close="modal = null" @click.self="dialog?.close()" :aria-label="modal && titles[modal] || undefined">
+    @close="modal = null" @click.self="dialog?.close()" :aria-label="modal ? titles[modal] : undefined">
     <div v-if="modal === 'courses'" class="course-menu">
       <div class="find">
         <h2>切换课程</h2>
@@ -259,11 +266,17 @@ onUnmounted(() => {
         <p v-else class="empty">没有匹配的课时，换个关键词试试。</p>
       </div>
     </div>
+    <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" />
     <div v-else-if="modal === 'stats'" class="stats">
       <div class="stats-top">
         <img src="/momacode.png" alt=""><h2>{{ course.title }} 学习记录</h2>
         <button class="icon-button" title="关闭" @click="dialog?.close()"><X /></button>
       </div>
+      <button class="version-link" @click="modal = 'updates'">
+        <CloudDownload /> 软件更新
+        <span>{{ installing ? '正在更新' : available ? '发现新版本' : 'v' + currentVersion }}</span>
+        <ChevronRight />
+      </button>
       <div class="stats-line">
         <span><CircleCheck />已完成 {{ completed.length }} 节</span>
         <span><Bookmark />收藏 {{ saved.length }} 节</span>

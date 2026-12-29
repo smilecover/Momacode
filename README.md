@@ -149,6 +149,15 @@ mid 3 25
 - `pnpm tauri dev` 启动桌面开发环境
 - `pnpm tauri build` 构建桌面应用
 
+## 软件更新
+
+从 0.6.1 开始，点击头像下的「软件更新」即可手动检查、下载更新或关闭自动检查。Windows 宽窗口还可点击顶部的云下载按钮。0.6.0 和更早版本需先从 [GitHub Releases](https://github.com/smilecover/Momacode/releases/latest) 手动升级一次。
+
+- 默认在界面加载后延迟检查 GitHub 最新正式版，成功后缓存 12 小时。失败后自动检查暂停 1 小时，仍可手动重试。检查只读取版本和文件信息，无需上传代码或学习记录。安装包在确认后才下载。
+- Windows 安装版、macOS 和 Linux AppImage 在安装前校验更新签名及签名绑定的版本号。请先保存练习，安装时应用会退出或重启。Windows 便携版如需保持便携使用方式，请从发布页下载对应 ZIP。
+- Android 按设备架构选择 APK，必要时回退到通用包。Android、DEB、RPM 通过系统浏览器下载后使用系统安装流程。iOS 与网页端提供发布页入口。
+- 正式版发布任务会使用独立的更新签名密钥生成 `latest.json`。签名私钥和密码分别保存在仓库 Secrets 的 `MOMACODE_UPDATER_PRIVATE_KEY`、`MOMACODE_UPDATER_PASSWORD`，只有公钥写入应用配置。请保留签名备份，替换密钥会影响已安装版本的升级。
+
 ## 平台与安装包
 
 从 [GitHub Releases](https://github.com/smilecover/Momacode/releases/latest) 下载。每个正式版和预发布版都附有 `SHA256SUMS.txt`。安装前可用 PowerShell 的 `Get-FileHash`、Linux 的 `sha256sum` 或 macOS 的 `shasum -a 256` 核对文件。
