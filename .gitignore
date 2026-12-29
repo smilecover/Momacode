@@ -12,6 +12,12 @@ dist
 dist-ssr
 dist-windows
 /packages/
+*.jks
+*.keystore
+*.p12
+*.dpapi
+.env
+.env.*
 *.local
 
 # Editor directories and files

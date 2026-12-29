@@ -1,0 +1,172 @@
+.course-picker { display: none; }
+nav {
+  position: relative;
+  --nav-gap: 14px;
+}
+.window-frame nav {
+  --nav-gap: clamp(16px, 2.2vw, 34px);
+  gap: var(--nav-gap);
+}
+@media (max-width: 850px) {
+  .window-frame nav { --nav-gap: 13px; }
+}
+/* The four desktop links have equal width, so the marker stays aligned on resize. */
+.window-frame nav::before {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 0;
+  width: calc((100% - 3 * var(--nav-gap)) / 4);
+  height: 3px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(90deg, var(--fill), #22c6af);
+  transform: translateX(calc(var(--tab) * (100% + var(--nav-gap))));
+}
+.window-frame nav .active::after { display: none; }
+.course-switch a { transition: color .16s, box-shadow .22s, background-color .22s; }
+.course-switch a:hover { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.profile { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--line); }
+.dark .profile { border-color: var(--fill); background: var(--tint); }
+
+.course-sheet { max-height: min(90dvh, 720px); overscroll-behavior: contain; }
+.course-menu .find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding: 13px 16px 12px 20px;
+  justify-content: space-between;
+}
+.course-menu h2 { font-size: 20px; color: var(--ink); }
+.course-options {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  padding: 16px;
+}
+.course-options a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.course-options [data-course="html"], .course-options [data-course="rust"] { --mark: #d45728; }
+.course-options [data-course="cpp"], .course-options [data-course="css"] { --mark: #7057d1; }
+.course-options :is([data-course="flutter"],[data-course="ts"],[data-course="tauri"]) { --mark: #2472d3; }
+.course-options a > svg:first-child {
+  color: var(--mark, #028870);
+  background: color-mix(in srgb, currentColor 10%, var(--paper));
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  padding: 8px;
+}
+.dark .course-options a > svg:first-child { color: color-mix(in srgb, var(--mark, #00c69c) 56%, white); }
+.course-options small { display: block; color: var(--sub); font-size: 11px; margin-top: 4px; font-weight: 500; }
+.course-options [aria-current] { border-color: var(--fill); background: var(--tint); }
+.course-options a > svg:last-child { color: var(--accent); margin-left: auto; width: 16px; stroke-width: 2.6; }
+@media (max-width: 530px) {
+  .course-sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto auto 0;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 380px) {
+  .course-options { gap: 7px; padding: 12px 10px; }
+  .course-options a { gap: 6px; padding: 8px; font-size: 14px; min-height: 60px; }
+  .course-options a > svg:first-child { width: 30px; height: 30px; padding: 6px; }
+}
+
+@media (max-width: 839px) {
+  :root:not(:has(.window-frame)) {
+    --header: 60px;
+    --dock: calc(64px + env(safe-area-inset-bottom, 0px));
+    scroll-padding-bottom: calc(var(--dock) + 12px);
+  }
+  .topbar:not(.window-frame) {
+    background: linear-gradient(110deg, color-mix(in srgb, var(--tint) 50%, var(--paper)), var(--paper) 65%);
+    box-shadow: 0 3px 14px #172d4605;
+  }
+  .topbar:not(.window-frame) ~ .page-viewport > main { padding-bottom: var(--dock); }
+  .topbar:not(.window-frame) .bar-content { flex-wrap: nowrap; gap: clamp(7px, 3vw, 18px); }
+  .topbar:not(.window-frame) .brand {
+    display: flex;
+    gap: 5px;
+    letter-spacing: -.65px;
+    font-size: clamp(17px, 4.7vw, 21px);
+  }
+  .topbar:not(.window-frame) .brand span { display: inline; }
+  .topbar:not(.window-frame) .brand svg { width: 27px; height: 27px; }
+  .topbar:not(.window-frame) .course-switch { display: none; }
+  .topbar:not(.window-frame) .course-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    background: var(--paper);
+    box-shadow: 0 2px 5px #13355408, inset 0 0 0 1px var(--line);
+    border-radius: 11px;
+    height: 36px;
+    padding: 0 9px 0 12px;
+    white-space: nowrap;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .course-picker svg { width: 15px; stroke-width: 2.3; }
+  .course-picker[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .topbar:not(.window-frame) .bar-tools { flex-shrink: 0; gap: 1px; }
+  .topbar:not(.window-frame) .bar-tools :is(.search-trigger, .theme) { width: 38px; height: 40px; }
+  .topbar:not(.window-frame) .profile { width: 31px; height: 31px; margin-inline: 6px 2px; }
+  .topbar:not(.window-frame) nav {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    height: var(--dock);
+    gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--paper);
+    box-shadow: 0 -4px 24px #1433500b, inset 0 1px var(--line);
+  }
+  .topbar:not(.window-frame) nav::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 25%;
+    height: 30px;
+    background: var(--tint);
+    clip-path: inset(0 calc(50% - 27px) round 30px);
+    transform: translateX(calc(100% * var(--tab)));
+  }
+  .topbar:not(.window-frame) nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .topbar:not(.window-frame) nav svg { display: block; width: 21px; height: 21px; }
+  .topbar:not(.window-frame) nav .active svg { stroke-width: 2.25; }
+  .topbar:not(.window-frame) nav .active::after { display: none; }
+}
+@media (max-width: 380px) {
+  .topbar:not(.window-frame) .bar-content { gap: 7px; }
+  .topbar:not(.window-frame) .brand { font-size: 16px; gap: 3px; }
+  .topbar:not(.window-frame) .course-picker { padding-inline: 8px 6px; gap: 3px; }
+  .topbar:not(.window-frame) .profile { margin-left: 3px; }
+}
+@media (max-width: 359px) {
+  .topbar:not(.window-frame) .brand span { display: none; }
+}
+@media (max-width: 839px) and (max-height: 520px) {
+  .topbar:not(.window-frame) { position: static; }
+  body:has(.cm-focused) .topbar:not(.window-frame) nav { display: none; }
+}

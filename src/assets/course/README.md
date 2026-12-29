@@ -157,3 +157,51 @@ Bottom middle: a rose pink magnifying glass inspecting a square memory chip, low
 Bottom right: a shining golden yellow open laptop with a white checkmark on the screen, capstone project.
 Make all icons feel equally large, beautifully illuminated, symmetrical spacing, crisp self-contained silhouettes. No words, no labels, no extra symbols, no background, no grid lines, no badges, no canvas clipping, no checkerboard.
 ```
+
+# C 与 C++ 课程封面
+
+使用内置 imagegen 生成，参考 [TS / JS 封面](ts-banner.png) 中的小墨与横幅构图。两门课的章节卡片沿用项目已有插画。
+
+## [C 海边实验室](c-banner.png)
+
+```text
+Use case: stylized-concept. Paint a new ultra-wide 3:1 landscape panoramic anime hero banner for our programming curriculum. Use the attached example as the character identity and composition reference only. Same Moma, indigo bob with mint tips, small M cowlick, sparkling turquoise eyes, warm joyful smile, golden >_ hair clip on viewer's right, white hoodie with color blocking. Maintain identical widescreen subject proportions and cropping. Face center x=76%, y=40%. Keep ALL of the left 42% softly luminous near-white blank negative space for web page text, the landscape gently emerging near the center. Character only once. High fidelity, expressive crisp lines and beautiful sunlit saturated colors. No typography, extra characters, UI or watermark, except the language badge specified next. Replace TS JS completely. C language course, mint-green and lagoon teal. Small electronics lab on a summer cliff overlooking a turquoise sea with white gulls and a lighthouse. At 54% across, 43% down, a floating jewel-like green microprocessor circuit board bearing ONLY a single large readable white capital C, glowing copper edge pins. Moma leaning in on the right and using a slim electronics stylus to connect glowing teal circuit traces. Wind in her hair, a splash of fresh yellow sunlight.
+```
+
+## [C++ 星空观测台](cpp-banner.png)
+
+```text
+Use case: stylized-concept. Paint a new ultra-wide 3:1 landscape panoramic anime hero banner for our programming curriculum. Use the attached example as the character identity and composition reference only. Same Moma, indigo bob with mint tips, small M cowlick, sparkling turquoise eyes, warm joyful smile, golden >_ hair clip on viewer's right, white hoodie with color blocking. Maintain identical widescreen subject proportions and cropping. Face center x=76%, y=40%. Keep ALL of the left 42% softly luminous near-white blank negative space for web page text, the landscape gently emerging near the center. Character only once. High fidelity, expressive crisp lines and beautiful sunlit saturated colors. No typography, extra characters, UI or watermark, except the language badge specified next. Replace TS JS completely. C++ programming course. Magical violet and soft blue early evening sky at a mountain observatory with a glowing lilac nebula, tiny constellations, sunset rim lights and a distant telescope dome on the far right. At 54% across, 43% down, a SINGLE floating glossy blue-violet hexagonal crystal badge with the correct crisp white letters C++ including both plus signs clearly visible, like a hologram. On the right Moma looks over her shoulder smiling, wearing a white hoodie with lavender trim, cradling a tiny brass armillary sphere. Keep left softly off-white with faint lavender gradient.
+```
+
+# [Qt 课程封面 · 温室工作室](qt-banner.png)
+
+使用内置 imagegen，参考 [TS / JS 封面](ts-banner.png) 中的小墨与横幅构图。章节卡片复用项目已有插画。
+
+```text
+Use case: stylized-concept. Create a new ultra-wide 3:1 landscape panoramic anime hero banner for the Qt application development course. Use the attached banner for character identity and composition only. Same cheerful Moma, indigo bob with mint tips, M cowlick, turquoise eyes, golden >_ hair clip on viewer's right, white hoodie with spring green trim and yellow drawstrings. Face center x=76%, y=40%, leaning in smiling and guiding a sleek luminous pen toward a tiny holographic app window. At x=54% y=43% float a single luminous spring-green glass square with one crisp white word Qt (capital Q, lower-case t), small orbiting translucent window cards, a touch of yellow sparkle. Background a sunlit glass conservatory design studio with trailing green leaves, white daisies, turquoise sky beyond. New composition within same subject placement, high fidelity, crisp cel shading and expressive eyes. Keep the entire left 42% luminous ivory near-white and empty for our page text. One character only. No TS, no JS, no other typography, no watermark.
+```
+
+# [Tauri 课程封面 · 云端车站](tauri-banner.png)
+
+使用内置 imagegen 生成，参考 [TS / JS 封面](ts-banner.png) 的小墨形象与横幅构图。章节沿用已有插画。
+
+```text
+Use case: stylized-concept. Create a fresh ultra-wide 3:1 landscape panoramic anime hero banner for a Tauri cross-platform app development course. Attached is a prior course, use as a reference for character identity and composition only. Same cheerful smiling Moma wearing a white hoodie with turquoise and warm gold accents, short indigo bob with mint ends, M cowlick, sparkling turquoise eyes, golden >_ hair clip on viewer's right. Face center x=76%, y=40%. Theme: a futuristic sunny cloud-top transit station, bright blue sky, gold morning light, luminous white clouds, elegant distant monorail track. On the right Moma holds a smartphone in one hand, presenting two intertwined floating orbital rings in cyan and golden yellow with small orbiting dots, inspired by the Tauri logo, centered at x=54%, y=41%. Tiny hovering translucent app window silhouettes and a sparkle. No tablet blocking her face. No TS or JS, no lettering or any text at all, no watermark. Keep left 42% softly luminous near-white pale sky and empty for page text. High fidelity, crisp cel shading, polished expressive anime key art.
+```
+
+# [Dart · 海湾图书馆](dart-banner.png)
+
+以 [TS / JS 封面](ts-banner.png) 为小墨的人物参考，使用内置 imagegen 生成。
+
+```text
+Use case: stylized-concept. Generate an original ultra-wide 3:1 horizontal panoramic banner for a programming course. Attached prior course banner is a reference for character identity and composition only. Same cheerful Moma with indigo bob cut, mint tips, M-shaped cowlick, turquoise eyes, golden >_ hair clip on viewer’s right, white hoodie with colored accents. Face at x=76% y=40%, soft light framing her. Mid shot, crisp cel shading, bright atmospheric high fidelity anime scenery, expressive pose and anatomy. Leave entire left 43% near white almost empty softly fading white sky for our page text. No lettering, no TS or JS, no words or watermark. Dart programming course. Sunlit elevated summer library balcony over a turquoise bay with tiny white sailing boats and mint railings. Windblown leaves and a white open book in her hands, a magical folded origami paper dart in glowing deep teal and aqua facets, like the angular Dart programming language symbol, taking off from its pages toward x=54%, y=40%, sparkling dotted flight path. Hero colors teal, mint, white, apricot.
+```
+
+# [Flutter · 春日书房](flutter-banner.png)
+
+以 [TS / JS 封面](ts-banner.png) 为小墨的人物参考，使用内置 imagegen 生成。
+
+```text
+Use case: stylized-concept. Generate an original ultra-wide 3:1 horizontal panoramic banner for a programming course. Attached prior course banner is a reference for character identity and composition only. Same cheerful Moma with indigo bob cut, mint tips, M-shaped cowlick, turquoise eyes, golden >_ hair clip on viewer’s right, white hoodie with colored accents. Face at x=76% y=40%, soft light framing her. Mid shot, crisp cel shading, bright atmospheric high fidelity anime scenery, expressive pose and anatomy. Leave entire left 43% near white almost empty softly fading white sky for our page text. No lettering, no TS or JS, no words or watermark. Flutter mobile development course. Pink cherry blossoms high in the upper right over a sunlit modern riverside Tokyo skyline with clear azure spring sky, luminous pastel pink and blue city lights. Moma excitedly presents a shiny smartphone, magic tiny translucent UI panels flying up from its screen, in the air a hovering radiant cyan and royal blue Flutter angular F mark at x=54%,y=40%, bright yellow sparkles and a few petals. Hero colors azure, periwinkle, blush pink.
+```

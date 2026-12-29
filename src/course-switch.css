@@ -1,10 +1,11 @@
-.bar-content { gap: clamp(16px, 1.6vw, 23px); }
-nav { gap: clamp(14px, 1.6vw, 22px); }
-.bar-tools { gap: 12px; }
-.search-trigger { max-width: 170px; }
-.course-switch { display: flex; gap: 2px; padding: 4px; border-radius: 11px; background: var(--soft); }
+.bar-content { gap: 13px; }
+nav { gap: 14px; }
+.bar-tools { gap: 9px; }
+.search-trigger { max-width: 155px; }
+@media (min-width:1351px) { .bar-content { width:min(1340px,96%); } }
+.course-switch { display: flex; gap: 1px; padding: 4px; border-radius: 11px; background: var(--soft); }
 .course-switch a {
-  padding: 5px 9px; border-radius: 8px; font-size: 13px; font-weight: 650;
+  padding: 5px 6px; border-radius: 8px; font-size: 13px; font-weight: 650;
   white-space: nowrap; color: var(--sub);
 }
 .course-switch a:hover { color: var(--ink); }
@@ -34,17 +35,25 @@ nav { gap: clamp(14px, 1.6vw, 22px); }
 .dark .html-course .hero em, .dark .html-course .course-label { color: #ffb581; }
 .dark .html-course .hero p, .dark .html-course .overall div { color: #fff0e4; }
 .dark .html-course .overall progress { background: #fbd9c555; }
-:is(.html-course,.css-course,.ts-course,.rust-course) .reading .explain { margin: 0 0 13px; line-height: 1.9; font-size: 14px; }
+:is(.html-course,.css-course,.ts-course,.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .reading .explain { margin: 0 0 13px; line-height: 1.9; font-size: 14px; }
 .explain code { font: .94em/1.5 "Cascadia Mono", monospace; color: #b44619; padding: .05em .22em; background: #ff904118; border-radius: 5px; }
 .dark .explain code { color: #ffbc86; }
 .pitfall { border-left: 3px solid #f29451; font-size: 13px; padding-left: 11px; margin-block: 15px; }
 .pitfall strong { color: #cc521b; margin-right: 8px; }
 .dark .pitfall strong { color: #ffb786; }
-.jump-links { display: flex; gap: 18px; position: sticky; top: -30px; background: var(--paper); padding-block: 10px; border-bottom: 1px solid var(--line); margin: -10px 0 15px; }
-.jump-links button { color: var(--text); font-weight: 600; font-size: 13px; }
-.jump-links button:hover, .jump-links button:focus { color: var(--accent); }
-:is(.html-course,.css-course,.ts-course,.rust-course) .reading { padding-top: 22px; scroll-padding-top: 54px; }
-:is(.html-course,.css-course,.ts-course,.rust-course) .reading .jump-links { top: -22px; }
+.jump-links {
+  display: grid; grid-template-columns: repeat(3, 1fr); position: sticky; z-index: 1;
+  background: var(--paper); border-bottom: 1px solid var(--line); margin: -22px 0 15px;
+}
+.jump-links::before {
+  content: ""; position: absolute; left: 0; bottom: -1px; width: 33.333%; height: 3px;
+  transform: translateX(calc(100% * var(--section))); transition: transform .25s var(--curve);
+  border-radius: 3px; background: var(--fill);
+}
+.jump-links button { height: 47px; color: var(--text); font-weight: 600; font-size: 13px; }
+.jump-links button:hover, .jump-links button[aria-current] { color: var(--accent); }
+:is(.html-course,.css-course,.ts-course,.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .reading { padding-top: 22px; scroll-padding-top: 54px; }
+:is(.html-course,.css-course,.ts-course,.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .reading .jump-links { top: -22px; }
 .check-task { color: var(--accent); margin-top: 9px; display: flex; justify-content: space-between; font-size: 13px; }
 .reference-link { margin-left: auto; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .reference-link:hover { text-decoration: underline; }
@@ -91,11 +100,11 @@ nav { gap: clamp(14px, 1.6vw, 22px); }
   .search-trigger svg { width: 20px; }
   .search-trigger span, kbd { display: none; }
 }
-@media (min-width:721px) and (max-width:1170px) {
+@media (min-width:721px) and (max-width:1240px) {
   nav svg { display: none; }
   nav, .bar-content { gap: 16px; }
   .bar-tools { gap: 3px; }
-  .course-switch a { padding-inline: 7px; }
+  .course-switch a { padding-inline: 5px; }
 }
 @media (max-width:880px) {
   .brand { font-size: 19px; }
@@ -105,20 +114,13 @@ nav { gap: clamp(14px, 1.6vw, 22px); }
   .dark .html-course .hero::before { background: linear-gradient(90deg,#281a2b 0%,#29192e90 38%,transparent 65%); }
   .html-course .hero h1 { font-size: 28px; }
 }
-@media (max-width:990px) and (min-width:721px) {
+@media (max-width:1239px) and (min-width:721px) {
   .brand span { display: none; }
 }
 @media (max-width:720px) {
-  .bar-content { gap: 0; }
-  .course-switch { margin-left: 12px; }
-  .course-switch a { padding: 5px 7px; font-size: 12px; }
   .html-course .hero h1 { font-size: 22px; }
-  .html-course .hero::before { background: linear-gradient(90deg,#fff2dd 1%,#fff2dded 29%,transparent 63%); }
-  :is(.html-course,.css-course,.ts-course,.rust-course) .reading .jump-links { top: var(--header); position: static; }
-}
-@media (max-width:575px) {
-  .brand span { display: none; }
-  .course-switch { margin-left: 8px; }
+  .reading :is(.lesson-intro,.assignment,.quiz) { scroll-margin-top: calc(var(--header) + 12px); }
+  :is(.html-course,.css-course,.ts-course,.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .reading .jump-links { position: relative; top: auto; }
   .html-course .hero::before { background: linear-gradient(90deg,#fff1dd 1%,#fff1dded 26%,#fff1ddb3 45%,transparent 70%); }
 }
 @media (max-width: 960px) {
@@ -130,16 +132,6 @@ nav { gap: clamp(14px, 1.6vw, 22px); }
 @media (max-width: 720px) {
   .ts-course .hero h1 { font-size: 21px; max-width: 240px; }
 }
-@media (max-width: 425px) {
-  .course-switch a { padding-inline: 4px; }
-  .bar-tools { gap: 0; }
-  .course-switch { margin-left: 3px; }
-}
-@media (max-width: 355px) {
-  .brand svg { width: 24px; }
-  .course-switch a { font-size: 11px; }
-  .bar-tools .icon-button, .bar-tools .search-trigger { width: 28px; }
-}
 .course-switch a[href="#rust/home"][aria-current] { color: #b64512; }
 .dark .course-switch a[href="#rust/home"][aria-current] { color: #ffad70; }
 .rust-course .hero { background-color: #fff1df; background-image: url(./assets/course/rust-banner.png); }
@@ -148,46 +140,84 @@ nav { gap: clamp(14px, 1.6vw, 22px); }
 .rust-course .overall progress::-webkit-progress-value { background: #da561d; }
 .rust-course .start { background: #ca4817; box-shadow: 0 6px 14px #b74d2728; }
 .rust-course .start:hover { background: #b03608; }
-.rust-course .art { background-image: url(./assets/course/rust-basics.png); }
-.rust-course :is(.tone-7,.tone-8,.tone-9,.tone-10,.tone-11,.tone-12) .art { background-image: url(./assets/course/rust-advanced.png); }
-.rust-course :is(.tone-1,.tone-7) { --wash:#ffe2c7; --hue:#bf4911; --x:0%; --y:0%; }
-.rust-course :is(.tone-2,.tone-8) { --wash:#d4f8eb; --hue:#008e6d; --x:50%; --y:0%; }
-.rust-course .tone-9 { --wash:#ebdfff; --hue:#8854dc; --x:100%; --y:0%; }
-.rust-course :is(.tone-4,.tone-10) { --wash:#d8eaff; --hue:#305ad4; --x:0%; --y:100%; }
-.rust-course .tone-11 { --wash:#ffdeec; --hue:#d9538b; --x:50%; --y:100%; }
-.rust-course .tone-12 { --wash:#fff0c7; --hue:#c97d00; --x:100%; --y:100%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .art { background-image: url(./assets/course/rust-basics.png); }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.tone-7,.tone-8,.tone-9,.tone-10,.tone-11,.tone-12) .art { background-image: url(./assets/course/rust-advanced.png); }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.tone-1,.tone-7) { --wash:#ffe2c7; --hue:#bf4911; --x:0%; --y:0%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.tone-2,.tone-8) { --wash:#d4f8eb; --hue:#008e6d; --x:50%; --y:0%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-9 { --wash:#ebdfff; --hue:#8854dc; --x:100%; --y:0%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.tone-4,.tone-10) { --wash:#d8eaff; --hue:#305ad4; --x:0%; --y:100%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-11 { --wash:#ffdeec; --hue:#d9538b; --x:50%; --y:100%; }
+:is(.rust-course,.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-12 { --wash:#fff0c7; --hue:#c97d00; --x:100%; --y:100%; }
 .dark .rust-course .hero {
   background-image: linear-gradient(90deg,#2f1b27 1%,#482335f5 27%,#50243585 44%,transparent 67%),url(./assets/course/rust-banner.png);
 }
 .dark .rust-course .hero-content { color: #fff; }
 .dark .rust-course .hero em, .dark .rust-course .course-label { color: #ffbd80; }
 .rust-course .file b { padding: 3px 5px; border-radius: 5px; font-size: 11px; background: #fa8e56; color: #381a10; }
-.rust-output .test-row b { font: 600 12px/22px monospace; color: var(--sub); }
-.rust-output .test-row { padding: 6px 0; }
-.rust-output .test-row p { display: inline; margin-left: 12px; }
+.native-output .test-row b { font: 600 12px/22px monospace; color: var(--sub); }
+.native-output .test-row { padding: 6px 0; }
+.native-output .test-row p { display: inline; margin-left: 12px; }
 @media (max-width: 960px) {
   .rust-course .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#fff2e3 10%,#fff2e3db 36%,transparent 61%); }
   .dark .rust-course .hero::before { background: linear-gradient(90deg,#301f2d 5%,#301f2dc0 42%,transparent 63%); }
   .rust-course .hero h1 { font-size: 26px; }
 }
-@media (min-width:721px) and (max-width:800px) {
-  .course-switch a { padding-inline: 5px; }
-  nav, .bar-content { gap: 10px; }
-}
 @media (max-width: 720px) {
   .rust-course .hero h1 { font-size: 21px; }
 }
-@media (max-width: 480px) {
-  .course-switch a { padding-inline: 4px; }
-  .course-switch { margin-left: 4px; }
-  .course-switch a { font-size: 11px; }
-  .bar-tools { gap: 0; }
+.course-switch { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.course-switch a { flex-shrink: 0; }
+.dart-course { --native:#006e77; --pale:#edfcf8; --cover:url(./assets/course/dart-banner.png); --icon:"D"; }
+.flutter-course { --native:#115ebc; --pale:#edf6ff; --cover:url(./assets/course/flutter-banner.png); --icon:"F"; }
+.course-switch a[href="#dart/home"][aria-current] { color:#006e77; }
+.course-switch a[href="#flutter/home"][aria-current] { color:#115ebc; }
+.dark .course-switch :is(a[href="#dart/home"],a[href="#flutter/home"])[aria-current] { color:#9ae6ff; }
+.tauri-course { --native:#006882; --pale:#edf8ff; --cover:url(./assets/course/tauri-banner.png); --icon:"T"; }
+.course-switch a[href="#tauri/home"][aria-current] { color:#006882; }
+.dark .course-switch a[href="#tauri/home"][aria-current] { color:#89dffa; }
+.qt-course { --native:#117943; --pale:#f6fbec; --cover:url(./assets/course/qt-banner.png); --icon:"Qt"; }
+.course-switch a[href="#qt/home"][aria-current] { color:#117943; }
+.dark .course-switch a[href="#qt/home"][aria-current] { color:#8aedb7; }
+.c-course { --native:#007968; --pale:#edfff9; --cover:url(./assets/course/c-banner.png); --icon:"C"; }
+.cpp-course { --native:#5544c4; --pale:#f4efff; --cover:url(./assets/course/cpp-banner.png); --icon:"C++"; }
+.course-switch a[href="#cpp/home"][aria-current] { color: #6245c8; }
+.dark .course-switch a[href="#cpp/home"][aria-current] { color:#c7baff; }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero { background-color:var(--pale); background-image: var(--cover); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.hero em,.course-label,.explain code) { color:var(--native); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .explain code { background: color-mix(in srgb,var(--native) 8%, transparent); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .start { background:var(--native); box-shadow:0 5px 12px #27326624; }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .start:hover { filter:brightness(.9); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .overall progress::-webkit-progress-value { background:var(--native); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-1 { --wash:var(--pale); --hue:var(--native); }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-1 .art { display:grid; place-items:center; background:none; }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-1 .art::before {
+  content:var(--icon); color:white; background:linear-gradient(150deg,#ffffff55,transparent 55%),var(--native);
+  border-radius:25%; display:grid; place-items:center; width:62%; aspect-ratio:1; transform:rotate(-9deg);
+  box-shadow:inset 1px 2px 5px #ffffff90,0 4px 0 var(--native),0 8px 14px #1a23532e;
+  font-weight:800; font-size:clamp(20px,2.1vw,30px);
 }
-@media (max-width: 392px) {
-  .bar-content .brand { display: none; }
-  .course-switch { margin: 0; }
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.accordion,.as-list) .tone-1 .art::before,
+:is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .tone-1 .accordion .art::before { font-size:12px; }
+.lang-badge { padding:3px 6px; border-radius:5px; font-size:11px; color:white; background:var(--native); }
+.dark :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero { background-image:linear-gradient(90deg,#15203a 2%,#172345dc 28%,transparent 66%),var(--cover); }
+.dark :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) :is(.hero em,.course-label,.explain code) { color:#c1eaff; }
+@media (max-width:960px) {
+  :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,var(--pale),transparent 65%); }
+  .dark :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero::before { background:linear-gradient(90deg,#16233b,transparent 65%); }
 }
-@media (max-width: 346px) {
+@media (max-width:530px) {
+  :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero h1 { font-size:20px; }
+  :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero::before { background:linear-gradient(90deg,var(--pale) 12%,color-mix(in srgb,var(--pale) 94%, transparent) 36%,transparent 63%); }
+  .dark :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero::before { background:linear-gradient(90deg,#16233b 15%,#16233bf0 38%,transparent 65%); }
+}
+@media (min-width:721px) and (max-width:1000px) {
+  .bar-content .brand { display:none; }
+  .course-switch a { padding-inline:4px; font-size:12px; }
+}
+@media (min-width:531px) and (max-width:960px) {
+  :is(.c-course,.cpp-course,.qt-course,.tauri-course,.dart-course,.flutter-course) .hero p { max-width:34vw; width:auto; }
+}
+@media (min-width: 1001px) and (max-width: 1100px), (min-width: 840px) and (max-width: 920px) {
   .course-switch a { padding-inline: 3px; }
-  .bar-tools .profile { width: 30px; height: 30px; }
+  .bar-content, nav { gap: 10px; }
 }

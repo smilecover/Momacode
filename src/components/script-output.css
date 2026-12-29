@@ -24,9 +24,9 @@
 .test-row svg { margin-top: 3px; color: var(--accent); width: 17px; height: 17px; flex-shrink: 0; }
 .test-row p { color: var(--sub); }
 .test-row code { font-size: 13px; }
-:is(.ts-course,.rust-course) .classroom:not(.practice) .playground { grid-template-rows: minmax(0, 1.5fr) minmax(224px, 1fr); }
-:is(.ts-course,.rust-course) .lesson-intro b { color: var(--accent); }
-:is(.ts-course,.rust-course) .explore { margin-block: 13px; color: var(--text); font-size: 14px; }
+:is(.ts-course,.rust-course,.c-course,.cpp-course) .classroom:not(.practice) .playground { grid-template-rows: minmax(0, 1.5fr) minmax(224px, 1fr); }
+:is(.ts-course,.rust-course,.c-course,.cpp-course) .lesson-intro b { color: var(--accent); }
+:is(.ts-course,.rust-course,.c-course,.cpp-course) .explore { margin-block: 13px; color: var(--text); font-size: 14px; }
 .explore summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .explore p { padding-block: 8px; }
 .ts-course .file b { padding: 3px 5px; border-radius: 5px; font-size: 11px; background: #2876d9; color: #fff; }
@@ -37,5 +37,7 @@
   .script-output .tool-row svg { display: none; }
 }
 @media (max-width: 720px) {
-  :is(.ts-course,.rust-course) .classroom:not(.practice) .playground { grid-template-rows: 380px 280px; }
+  :is(.ts-course,.rust-course,.c-course,.cpp-course) .classroom:not(.practice) .playground { grid-template-rows: 380px 280px; }
 }
+.native-output .stdin { display: flex; gap: 10px; color: var(--sub); margin-bottom: 10px; }
+.stdin textarea { flex: 1; min-width: 0; font: 14px/1.6 monospace; color: var(--ink); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; resize: vertical; }

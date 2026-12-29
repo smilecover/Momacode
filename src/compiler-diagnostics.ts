@@ -20,11 +20,16 @@ const hints: Record<string, string> = {
   E0716: '临时值在引用用完之前就被释放了。试着用 let 绑定临时值。',
 }
 
-export function rustDiagnostic(text: string) {
-  const pos = text.match(/^main\.rs:(\d+):(\d+): (.*)/)
+export function compilerDiagnostic(text: string) {
+  const pos = text.match(/^main\.(?:rs|c|cpp):(\d+):(\d+): (.*)/)
   const code = pos?.[3]?.match(/^error\[(E\d+)\]/)?.[1]
+  const detail = pos?.[3] ?? ''
+  const hint = code ? hints[code]
+    : detail.includes("expected ';'") ? '检查这一行或前一条语句末尾的分号。'
+    : detail.includes('undeclared identifier') ? '检查名称拼写和变量的作用域。'
+    : detail.includes('no matching function') ? '核对参数数量、类型和可用的重载。' : ''
   return {
     text, line: Number(pos?.[1]), column: Number(pos?.[2]),
-    hint: code && hints[code], warning: pos?.[3]?.startsWith('warning'),
+    hint, warning: detail.startsWith('warning'),
   }
 }

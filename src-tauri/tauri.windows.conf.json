@@ -1,6 +1,21 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Momacode",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Momacode",
+        "width": 1240,
+        "height": 820,
+        "minWidth": 760,
+        "minHeight": 560,
+        "decorations": false,
+        "shadow": true,
+        "resizable": true
+      }
+    ]
+  },
   "bundle": {
     "targets": ["nsis"],
     "windows": {

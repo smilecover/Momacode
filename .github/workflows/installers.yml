@@ -1,0 +1,189 @@
+name: Momacode installers
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installers-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-tags: true
+      - name: Check package and tag versions
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$version" = "$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          test "$version" = "$(python3 -c "import tomllib;print(tomllib.load(open('src-tauri/Cargo.toml','rb'))['package']['version'])")"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # An atomic push of main and a version tag only needs the tag build.
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]] && git tag --points-at HEAD | grep -Fxq "v$version"; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  windows:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 75
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CARGO_PROFILE_RELEASE_LTO: thin
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '8'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm@12.30.1
+          pnpm install --frozen-lockfile
+          rustup default stable
+      - name: Build and verify NSIS installer
+        shell: pwsh
+        run: |
+          pnpm tauri build --ci --bundles nsis -- --locked
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $installer = "src-tauri/target/release/bundle/nsis/Momacode_$($env:VERSION)_x64-setup.exe"
+          node scripts/check-installer.mjs $installer src-tauri/target/release/momacode.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path out
+          Copy-Item -LiteralPath $installer -Destination "out/Momacode-$env:VERSION-Windows-x64-Setup.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Windows-x64
+          path: out/*.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: s
+      NDK_VERSION: 29.0.13846066
+      BUILD_TOOLS: 36.0.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK and Rust targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install -g pnpm@12.30.1
+          pnpm install --frozen-lockfile
+          rustup default stable
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS" "ndk;$NDK_VERSION"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/build-tools/$BUILD_TOOLS" >> "$GITHUB_PATH"
+          chmod +x src-tauri/gen/android/gradlew
+      - name: Build universal APK
+        run: pnpm tauri android build --apk --ci
+      - name: Align, sign and verify all four ABIs
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MOMACODE_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MOMACODE_ANDROID_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${KEYSTORE_BASE64:?Missing Momacode Android signing key}"
+          : "${KEYSTORE_PASSWORD:?Missing Momacode Android signing password}"
+          key="$RUNNER_TEMP/momacode.p12"
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$key"
+          export KEYSTORE_PASSWORD="$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '\r\n')"
+          unset KEYSTORE_BASE64
+          mkdir -p out
+          apk="out/Momacode-$VERSION-Android-universal.apk"
+          unsigned=src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+          zipalign -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          apksigner sign --ks "$key" --ks-key-alias momacode --ks-pass env:KEYSTORE_PASSWORD --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          unset KEYSTORE_PASSWORD
+          zipalign -c -P 16 4 "$apk"
+          apksigner verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/cert.txt"
+          grep -Fqi 'certificate SHA-256 digest: 419ed9cb44c0e472ca8b343433add9a70e4b9932d741b43d098c4bca7364205b' "$RUNNER_TEMP/cert.txt"
+          aapt dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='com.smilecover.momacode'" "$RUNNER_TEMP/badging.txt" | grep -F "versionName='$VERSION'"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/files.txt"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            grep -Fx "lib/$abi/libmomacode_lib.so" "$RUNNER_TEMP/files.txt"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Android-universal
+          path: out/*.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  release:
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: [prepare, windows, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish verified installers and SHA-256 checksums
+        working-directory: out
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          win="Momacode-$VERSION-Windows-x64-Setup.exe"
+          apk="Momacode-$VERSION-Android-universal.apk"
+          sha256sum "$win" "$apk" > SHA256SUMS.txt
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Windows x64 安装包与 Android 通用 APK 均包含 11 门课程。安卓包适用于 arm64-v8a、armeabi-v7a、x86 和 x86_64。
+
+          - 自 0.6.0 起，安卓包使用 Momacode 专用证书。使用旧调试签名的本地测试版无法直接升级。卸载会清除本机学习记录和草稿，请先保存需要的内容。
+          - Windows 安装包未进行代码签名。下载后可使用 SHA256SUMS.txt 核对文件。
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Momacode $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "$win" "$apk" SHA256SUMS.txt

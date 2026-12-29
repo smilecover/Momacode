@@ -18,7 +18,25 @@ export interface RustTask extends Guide {
   cases: [expression: string, expected: string][]
 }
 
+export interface CTask extends Guide {
+  lang: 'c' | 'cpp'
+  explore: string
+  cases: [stdin: string, stdout: string][]
+}
+
+export interface ProjectTask extends Guide {
+  lines?: number[]
+  file: string
+  files: Record<string, string>
+  outcome: string
+  explore: string
+  line: number
+}
+
 export interface Lesson {
+  mobile?: ProjectTask & { kind: 'dart' | 'flutter' }
+  qt?: ProjectTask
+  tauri?: ProjectTask
   id: string
   chapter: number
   number: number
@@ -32,6 +50,7 @@ export interface Lesson {
   answer: number
   reason: string
   rust?: RustTask
+  native?: CTask
   script?: ScriptTask
   html?: Guide & {
     selector: string

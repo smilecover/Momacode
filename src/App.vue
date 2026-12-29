@@ -1,50 +1,75 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
-  ArrowRight, BookOpen, Bookmark, Check, ChevronDown, CircleCheck, Clock3, GraduationCap,
+  ArrowRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, GraduationCap,
   House, Layers, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X,
+  AppWindow, Braces, CodeXml, Boxes, Cpu, FileCode2, Feather, Hexagon, Palette, PanelsTopLeft, Zap,
 } from '@lucide/vue'
+import { isTauri } from '@tauri-apps/api/core'
 import { pad } from './course'
 import {
-  chapters, completed, course, courseDuration, isDone, lessons, link,
+  chapters, completed, course, courseOptions, courseDuration, isDone, lessons, link,
   percent, readRoute, resume, saved, settings, storageError, study,
 } from './study'
 import ChapterCard from './components/ChapterCard.vue'
 import LessonList from './components/LessonList.vue'
+import WindowControls from './components/WindowControls.vue'
 import './style.css'
 import './course-switch.css'
+import './window.css'
+import './navigation.css'
+import './motion.css'
 
 const Classroom = defineAsyncComponent(() => import('./components/Classroom.vue'))
 const route = ref(readRoute())
 const page = computed(() => route.value.split('/')[0] || 'home')
 const selected = computed(() => route.value.split('/')[1])
 const lesson = computed(() => lessons.value.find(l => l.id === selected.value) ?? resume.value)
+const platform = import.meta.env.TAURI_ENV_PLATFORM
+const framed = isTauri() && (platform ? platform === 'windows' : navigator.platform === 'Win32')
+const viewport = ref<HTMLElement>()
+const courseIcons = {
+  html: CodeXml, css: Palette, ts: Braces, c: Cpu, cpp: Boxes, qt: PanelsTopLeft,
+  rust: Hexagon, tauri: AppWindow, dart: FileCode2, flutter: Feather, vue3: Zap,
+}
 const navigation = computed(() => [
   { title: '学习首页', page: 'home', icon: House, href: link('home') },
   { title: '课程目录', page: 'catalog', icon: BookOpen, href: link('catalog') },
   { title: '代码练习', page: 'practice', icon: SquareTerminal, href: link('practice/' + (study.value.last || resume.value.id)) },
   { title: '我的收藏', page: 'saved', icon: Bookmark, href: link('saved') },
 ])
+const windowPage = computed(() => page.value === 'lesson' || page.value === 'practice'
+  ? lesson.value.title
+  : navigation.value.find(tab => tab.page === page.value)?.title)
+const activeTab = computed(() => Math.max(0, navigation.value.findIndex(tab =>
+  tab.page === (page.value === 'lesson' ? 'catalog' : page.value))))
 const expanded = ref<number[]>([Number(selected.value) || resume.value.chapter])
 const dialog = ref<HTMLDialogElement>()
-const modal = ref<'search' | 'stats' | null>(null)
+type Modal = 'search' | 'stats' | 'courses'
+const modal = ref<Modal | null>(null)
+const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程' }
 const searchField = ref<HTMLInputElement>()
 const query = ref('')
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase()
   return lessons.value.filter(l => [l.title, l.explanation, l.html?.detail, l.css?.detail, l.script?.detail, l.rust?.detail, l.rust?.explore, l.rust && l.code,
     l.script?.explore, l.script && (l.script.lang === 'ts' ? 'TypeScript' : 'JavaScript'),
+    l.tauri?.detail, l.tauri?.pitfall, l.tauri?.explore, l.tauri?.outcome, l.tauri?.file, l.tauri && l.code,
+    l.mobile?.detail, l.mobile?.pitfall, l.mobile?.explore, l.mobile?.outcome, l.mobile?.file, l.mobile && l.code,
+    l.qt?.detail, l.qt?.pitfall, l.qt?.explore, l.qt?.outcome, l.qt?.file, l.qt && l.code,
+    l.native?.detail, l.native?.pitfall, l.native?.explore, l.native && l.code,
     l.task, chapters.value[l.chapter - 1].title, l.id.replace('-', '.')]
     .join(' ').toLowerCase().includes(term))
 })
 const chapterCount = (n: number) => chapters.value[n - 1].lessons.filter(isDone).length
 
-async function openModal(type: 'search' | 'stats') {
+async function openModal(type: Modal) {
   modal.value = type
   query.value = ''
   await nextTick()
   dialog.value?.showModal()
   if (type === 'search') searchField.value?.focus()
+  if (type === 'courses') dialog.value?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true })
 }
 function searchFirst() {
   if (!matches.value.length) return
@@ -66,7 +91,10 @@ async function navigate() {
   route.value = readRoute()
   if (page.value === 'catalog') expanded.value = [Number(selected.value) || resume.value.chapter]
   await nextTick()
-  window.scrollTo(0, 0)
+  if (framed) viewport.value?.scrollTo(0, 0)
+  else window.scrollTo(0, 0)
+  const current = document.querySelector<HTMLElement>('.course-switch [aria-current]')
+  if (current?.offsetWidth) current.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   if (page.value === 'catalog' && selected.value) {
     document.getElementById('chapter-' + selected.value)?.scrollIntoView({ block: 'nearest' })
   }
@@ -83,8 +111,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="topbar">
-    <div class="wrap bar-content">
+  <header class="topbar" :class="{ 'window-frame': framed }">
+    <div class="wrap bar-content" :data-tauri-drag-region="framed ? 'true' : undefined">
       <a :href="link('home')" class="brand" aria-label="Momacode 首页">
         <svg width="39" height="36" viewBox="0 0 42 36" aria-hidden="true">
           <path fill="#0bba94" d="M1 29V7a4 4 0 0 1 7-2.6L21 19 34 4.4a4 4 0 0 1 7 2.6v22a4 4 0 0 1-8 0V17L24 27a4 4 0 0 1-6 0L9 17v12a4 4 0 0 1-8 0"/>
@@ -93,21 +121,29 @@ onUnmounted(() => {
         </svg>
         <span>Momacode</span>
       </a>
-      <div class="course-switch" role="group" aria-label="切换课程">
-        <a href="#html/home" :aria-current="settings.course === 'html' ? 'page' : undefined">HTML</a>
-        <a href="#css/home" :aria-current="settings.course === 'css' ? 'page' : undefined">CSS</a>
-        <a href="#ts/home" :aria-current="settings.course === 'ts' ? 'page' : undefined">TS / JS</a>
-        <a href="#rust/home" :aria-current="settings.course === 'rust' ? 'page' : undefined">Rust</a>
-        <a href="#home" :aria-current="settings.course === 'vue3' ? 'page' : undefined">Vue 3</a>
+      <div v-if="framed" class="window-trail" data-tauri-drag-region="deep">
+        <span>{{ course.title }}</span>
+        <ChevronRight aria-hidden="true" />
+        <span>{{ windowPage }}</span>
       </div>
-      <nav aria-label="主导航">
-        <a v-for="tab in navigation" :key="tab.page" :href="tab.href"
-          :class="{ active: (page === 'lesson' ? 'catalog' : page) === tab.page }">
-          <component :is="tab.icon" />{{ tab.title }}
-        </a>
-      </nav>
+      <div class="navigation-strip">
+        <div class="course-switch" role="group" aria-label="切换课程">
+          <a v-for="item in courseOptions" :key="item.id" :href="item.href"
+            :aria-current="settings.course === item.id ? 'page' : undefined">{{ item.title }}</a>
+        </div>
+        <button class="course-picker" aria-haspopup="dialog" :aria-expanded="modal === 'courses'"
+          :aria-label="'切换课程，当前为 ' + course.title" @click="openModal('courses')">
+          {{ course.title }}<ChevronDown />
+        </button>
+        <nav aria-label="主导航" :style="{ '--tab': activeTab }">
+          <a v-for="(tab, index) in navigation" :key="tab.page" :href="tab.href"
+            :class="{ active: activeTab === index }" :aria-current="activeTab === index ? 'page' : undefined">
+            <component :is="tab.icon" />{{ tab.title }}
+          </a>
+        </nav>
+      </div>
       <div class="bar-tools">
-        <button class="search-trigger" title="搜索课程 (Ctrl + K)" @click="openModal('search')">
+        <button class="search-trigger" title="搜索课程 (Ctrl + K)" aria-label="搜索课程" @click="openModal('search')">
           <Search /><span>搜索课程</span><kbd>Ctrl K</kbd>
         </button>
         <button class="icon-button theme" @click="settings.dark = !settings.dark"
@@ -118,82 +154,102 @@ onUnmounted(() => {
           <img src="/momacode.png" alt="我的学习记录">
         </button>
       </div>
+      <WindowControls v-if="framed" />
     </div>
   </header>
 
-  <p v-if="storageError" class="warning" role="alert">本机存储空间不足或不可用，请及时复制保存练习代码。</p>
-  <main class="wrap" :class="settings.course + '-course'">
-    <section v-if="page === 'home'" class="home">
-      <div class="hero">
-        <div class="hero-content">
-          <div class="course-label"><GraduationCap />{{ settings.course === 'rust' ? '系统编程' : '前端开发' }}<span></span>交互式课程</div>
-          <h1><em>{{ course.title }}</em> 从入门到实战</h1>
-          <p>{{ course.intro }}</p>
-          <div class="hero-actions">
-            <a class="primary start" :href="link('lesson/' + resume.id)">
-              <Play fill="currentColor" />{{ percent === 100 ? '重新复习' : study.last ? '继续学习' : '开始学习' }}
-            </a>
-            <div class="overall">
-              <div>学习进度 <strong>{{ completed.length }} / {{ lessons.length }} 课时</strong></div>
-              <progress :value="completed.length" :max="lessons.length" aria-label="学习进度"></progress>
+  <div ref="viewport" class="page-viewport">
+    <p v-if="storageError" class="warning" role="alert">本机存储空间不足或不可用，请及时复制保存练习代码。</p>
+    <main class="wrap" :class="settings.course + '-course'">
+      <section v-if="page === 'home'" :key="settings.course" class="home">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="course-label"><GraduationCap />{{ settings.course === 'dart' ? '编程语言' : ['qt', 'tauri', 'flutter'].includes(settings.course) ? '跨平台开发' : ['rust','c','cpp'].includes(settings.course) ? '系统编程' : '前端开发' }}<span>交互式课程</span></div>
+            <h1><em>{{ course.title }}</em> 从入门到实战</h1>
+            <p>{{ course.intro }}</p>
+            <div class="hero-actions">
+              <a class="primary start" :href="link('lesson/' + resume.id)">
+                <Play fill="currentColor" />{{ percent === 100 ? '重新复习' : study.last ? '继续学习' : '开始学习' }}
+              </a>
+              <div class="overall">
+                <div><span>学习进度</span><strong>{{ completed.length }} / {{ lessons.length }} 课时</strong></div>
+                <progress :value="completed.length" :max="lessons.length" aria-label="学习进度" :title="percent + '%'"></progress>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="section-title">
-        <h2>课程章节</h2>
-        <span class="course-meta">{{ chapters.length }} 章<span>·</span>{{ lessons.length }} 课时<span class="total-time">·　{{ Math.floor(courseDuration / 60) }} 小时 {{ courseDuration % 60 }} 分钟</span></span>
-        <div class="view-buttons">
-          <button title="网格视图" :aria-pressed="!settings.list" @click="settings.list = false"><LayoutGrid /></button>
-          <button title="列表视图" :aria-pressed="settings.list" @click="settings.list = true"><List /></button>
+        <div class="section-title">
+          <h2>课程章节</h2>
+          <span class="course-meta">{{ chapters.length }} 章<span>·</span>{{ lessons.length }} 课时<span class="total-time"><Clock3 />{{ Math.floor(courseDuration / 60) }} 小时 {{ courseDuration % 60 }} 分钟</span></span>
+          <div class="view-buttons">
+            <button title="网格视图" :aria-pressed="!settings.list" @click="settings.list = false"><LayoutGrid /></button>
+            <button title="列表视图" :aria-pressed="settings.list" @click="settings.list = true"><List /></button>
+          </div>
         </div>
-      </div>
-      <div class="chapters" :class="{ 'as-list': settings.list }">
-        <ChapterCard v-for="chapter in chapters" :key="chapter.number" :item="chapter" />
-      </div>
-    </section>
-
-    <section v-else-if="page === 'catalog'" class="subpage">
-      <div class="page-heading">
-        <div><h1>课程目录</h1><p>{{ course.title }} 从入门到实战 · 已完成 {{ completed.length }} / {{ lessons.length }} 课时</p></div>
-        <button class="secondary" @click="expanded = expanded.length === chapters.length ? [] : chapters.map(c => c.number)">
-          {{ expanded.length === chapters.length ? '全部收起' : '全部展开' }}<ChevronDown :class="{ turn: expanded.length === chapters.length }" />
-        </button>
-      </div>
-      <section v-for="c in chapters" :id="'chapter-' + c.number" :key="c.number" class="chapter-panel panel" :class="'tone-' + c.number">
-        <button class="accordion" :aria-expanded="expanded.includes(c.number)" @click="toggleChapter(c.number)">
-          <span class="art"></span>
-          <span class="chapter-name"><small>第 {{ pad(c.number) }} 章</small>{{ c.title }}</span>
-          <span class="chapter-count">{{ chapterCount(c.number) }} / {{ c.lessons.length }} 课时</span>
-          <ChevronDown :class="{ turn: expanded.includes(c.number) }" />
-        </button>
-        <LessonList v-if="expanded.includes(c.number)" :items="c.lessons" />
+        <div :key="settings.list ? 'list' : 'grid'" class="chapters" :class="{ 'as-list': settings.list }">
+          <ChapterCard v-for="chapter in chapters" :key="chapter.number" :item="chapter" />
+        </div>
       </section>
-    </section>
 
-    <section v-else-if="page === 'saved'" class="subpage">
-      <div class="page-heading">
-        <div><h1>我的收藏</h1><p>共收藏 {{ saved.length }} 个课时</p></div>
-        <a class="secondary" :href="link('catalog')">课程目录<ArrowRight /></a>
-      </div>
-      <div class="panel">
-        <LessonList v-if="saved.length" :items="saved" />
-        <div v-else class="empty">
-          <Bookmark /><h2>还没有收藏的课时</h2>
-          <p>点击课时旁的书签，就能在这里找到它。</p>
-          <a class="primary" :href="link('catalog')">浏览课程<ArrowRight /></a>
+      <section v-else-if="page === 'catalog'" class="subpage">
+        <div class="page-heading">
+          <div><h1>课程目录</h1><p>{{ course.title }} 从入门到实战 · 已完成 {{ completed.length }} / {{ lessons.length }} 课时</p></div>
+          <button class="secondary" @click="expanded = expanded.length === chapters.length ? [] : chapters.map(c => c.number)">
+            {{ expanded.length === chapters.length ? '全部收起' : '全部展开' }}<ChevronDown :class="{ turn: expanded.length === chapters.length }" />
+          </button>
         </div>
+        <section v-for="c in chapters" :id="'chapter-' + c.number" :key="c.number" class="chapter-panel panel" :class="'tone-' + c.number">
+          <button class="accordion" :aria-expanded="expanded.includes(c.number)" @click="toggleChapter(c.number)">
+            <span class="art"></span>
+            <span class="chapter-name"><small>第 {{ pad(c.number) }} 章</small>{{ c.title }}</span>
+            <span class="chapter-count">{{ chapterCount(c.number) }} / {{ c.lessons.length }} 课时</span>
+            <ChevronDown :class="{ turn: expanded.includes(c.number) }" />
+          </button>
+          <Transition name="unfold">
+            <div v-if="expanded.includes(c.number)" class="chapter-lessons"><LessonList :items="c.lessons" /></div>
+          </Transition>
+        </section>
+      </section>
+
+      <section v-else-if="page === 'saved'" class="subpage">
+        <div class="page-heading">
+          <div><h1>我的收藏</h1><p>共收藏 {{ saved.length }} 个课时</p></div>
+          <a class="secondary" :href="link('catalog')">课程目录<ArrowRight /></a>
+        </div>
+        <div class="panel">
+          <LessonList v-if="saved.length" :items="saved" />
+          <div v-else class="empty">
+            <Bookmark /><h2>还没有收藏的课时</h2>
+            <p>点击课时旁的书签，就能在这里找到它。</p>
+            <a class="primary" :href="link('catalog')">浏览课程<ArrowRight /></a>
+          </div>
+        </div>
+      </section>
+
+      <Suspense v-else>
+        <Classroom :key="settings.course + lesson.id + page" :lesson="lesson" :practice="page === 'practice'" />
+        <template #fallback><div class="empty">正在准备编辑器…</div></template>
+      </Suspense>
+    </main>
+  </div>
+
+  <dialog ref="dialog" class="overlay" :class="{ 'course-sheet': modal === 'courses' }"
+    @close="modal = null" @click.self="dialog?.close()" :aria-label="modal && titles[modal] || undefined">
+    <div v-if="modal === 'courses'" class="course-menu">
+      <div class="find">
+        <h2>切换课程</h2>
+        <button class="icon-button" title="关闭" @click="dialog?.close()"><X /></button>
       </div>
-    </section>
-
-    <Suspense v-else>
-      <Classroom :key="settings.course + lesson.id + page" :lesson="lesson" :practice="page === 'practice'" />
-      <template #fallback><div class="empty">正在准备编辑器…</div></template>
-    </Suspense>
-  </main>
-
-  <dialog ref="dialog" class="overlay" @close="modal = null" @click.self="dialog?.close()" :aria-label="modal === 'search' ? '搜索课程' : '学习记录'">
-    <div v-if="modal === 'search'">
+      <div class="course-options">
+        <a v-for="item in courseOptions" :key="item.id" :href="item.href" :data-course="item.id"
+          :aria-current="settings.course === item.id ? 'page' : undefined" @click="dialog?.close()">
+          <component :is="courseIcons[item.id]" aria-hidden="true" />
+          <span>{{ item.title }}<small>{{ item.done }} / {{ item.total }} 课时</small></span>
+          <Check v-if="settings.course === item.id" aria-label="当前课程" />
+        </a>
+      </div>
+    </div>
+    <div v-else-if="modal === 'search'">
       <div class="find">
         <Search /><input ref="searchField" v-model="query" type="search" :placeholder="'搜索 ' + course.title + ' 课时或知识点'" @keydown.enter="searchFirst">
         <button class="icon-button" title="关闭" @click="dialog?.close()"><X /></button>

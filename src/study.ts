@@ -4,9 +4,14 @@ import { htmlChapters } from './html-course'
 import { cssChapters } from './css-course'
 import { rustChapters } from './rust-course'
 import { tsChapters } from './ts-course'
+import { tauriChapters } from './tauri-course'
+import { qtChapters } from './qt-course'
+import { dartChapters } from './mobile-course/dart'
+import { flutterChapters } from './mobile-course/flutter'
+import { cChapters, cppChapters } from './native-course'
 
 type CourseId = keyof typeof courses
-const courses = {
+export const courses = {
   html: {
     title: 'HTML', chapters: htmlChapters, file: 'index.html',
     intro: '和小墨一起，亲手写出第一张活动报名页。',
@@ -22,10 +27,40 @@ const courses = {
     intro: '从 JavaScript 运行机制到 TypeScript 类型设计。',
     challenge: '试着加一个候补队列，取消报名时按先后顺序补位。',
   },
+  c: {
+    title: 'C', chapters: cChapters, file: 'main.c',
+    intro: '从第一行输出，到用指针和内存构建成绩统计工具。',
+    challenge: '为成绩统计工具增加按分数区间分组的直方图。',
+  },
+  cpp: {
+    title: 'C++', chapters: cppChapters, file: 'main.cpp',
+    intro: '用现代 C++ 管理资源、组织数据，开发任务调度器。',
+    challenge: '试着为任务调度器加入截止时间，给同分任务设计新的排序规则。',
+  },
+  qt: {
+    title: 'Qt', chapters: qtChapters, file: 'main.cpp',
+    intro: '用 C++、Widgets 和 QML，打造跨平台学习清单。',
+    challenge: '试着给学习清单加一个「只看未完成」筛选，并验证重启后筛选状态仍能保留。',
+  },
   rust: {
     title: 'Rust', chapters: rustChapters, file: 'main.rs',
     intro: '从理解所有权到独立开发命令行工具。',
     challenge: '试试为读书会工具加入候补名单，再为补位规则编写回归测试。',
+  },
+  tauri: {
+    title: 'Tauri', chapters: tauriChapters, file: 'src-tauri/src/lib.rs',
+    intro: '用 Vue 与 Rust 开发跨平台记忆卡片应用。',
+    challenge: '试着为记忆卡片加入复习间隔，模拟两扇窗口同时提交，验证存档始终一致。',
+  },
+  dart: {
+    title: 'Dart', chapters: dartChapters, file: 'bin/main.dart',
+    intro: '从空安全到异步并发，写出阅读进度工具。',
+    challenge: '把最后一节输出的 JSON 交给 Flutter 书房，验证页码和总进度。',
+  },
+  flutter: {
+    title: 'Flutter', chapters: flutterChapters, file: 'lib/main.dart',
+    intro: '用 Dart 开发能保存阅读进度的小墨书房。',
+    challenge: '为小墨书房增加搜索和排序，验证筛选后翻页依然更新正确的书。',
   },
   vue3: {
     title: 'Vue 3', chapters: vueChapters, file: 'App.vue',
@@ -52,7 +87,13 @@ function progress(id: CourseId) {
   watch(record, () => store(key, record))
   return record
 }
-const records = { html: progress('html'), css: progress('css'), ts: progress('ts'), rust: progress('rust'), vue3: progress('vue3') }
+const records = Object.fromEntries((Object.keys(courses) as CourseId[]).map(id => [id, progress(id)]))
+export const courseOptions = computed(() => (Object.keys(courses) as CourseId[]).map(id => {
+  const { title, chapters } = courses[id]
+  const items = chapters.flatMap(chapter => chapter.lessons)
+  const done = items.filter(item => records[id].completed.includes(item.id)).length
+  return { id, title, href: id === 'vue3' ? '#home' : '#' + id + '/home', done, total: items.length }
+}))
 const previous = load('momacode:vue3:v1', { dark: false, list: false })
 const prefsKey = 'momacode:preferences'
 const prefs = { dark: !!previous.dark, list: !!previous.list, course: 'html' as CourseId }

@@ -5,9 +5,12 @@ import { basicSetup } from 'codemirror'
 import { EditorView } from '@codemirror/view'
 import { oneDark } from '@codemirror/theme-one-dark'
 import { vue } from '@codemirror/lang-vue'
+import { cpp } from '@codemirror/lang-cpp'
 import { rust } from '@codemirror/lang-rust'
 import { isTauri } from '@tauri-apps/api/core'
-import RustOutput from './RustOutput.vue'
+import { projectEditor } from '../project-editor'
+import ProjectOutput from './ProjectOutput.vue'
+import NativeOutput from './NativeOutput.vue'
 import { javascript } from '@codemirror/lang-javascript'
 import ScriptOutput from './ScriptOutput.vue'
 import { html } from '@codemirror/lang-html'
@@ -20,10 +23,12 @@ import type { Lesson } from '../course'
 const { lesson } = defineProps<{ lesson: Lesson }>()
 const emit = defineEmits<{ check: [matched: boolean] }>()
 const matches = ref(false)
-const guide = lesson.html ?? lesson.css ?? lesson.script ?? lesson.rust
-const rustOutput = ref<InstanceType<typeof RustOutput>>()
+const nativeTask = lesson.rust ?? lesson.native
+const project = lesson.qt ?? lesson.tauri ?? lesson.mobile
+const guide = lesson.html ?? lesson.css ?? lesson.script ?? nativeTask ?? project
+const nativeOutput = ref<InstanceType<typeof NativeOutput>>()
 const desktop = isTauri() && !['android', 'ios'].includes(import.meta.env.TAURI_ENV_PLATFORM)
-const rustSource = ref('')
+const nativeSource = ref('')
 const scriptOutput = ref<InstanceType<typeof ScriptOutput>>()
 const inspection = ref<HTMLDialogElement>()
 const structure = ref<HTMLDialogElement>()
@@ -34,7 +39,7 @@ const probes = ref<HTMLIFrameElement[]>([])
 const reports = new Map<number, string[]>()
 const values = ref<string[]>([])
 const documentTitle = ref('')
-const file = lesson.script ? 'main.' + lesson.script.lang : course.value.file
+const file = project?.file ?? (lesson.script ? 'main.' + lesson.script.lang : course.value.file)
 const record = study.value
 const container = ref<HTMLElement>()
 const preview = ref<HTMLIFrameElement>()
@@ -56,7 +61,11 @@ if (!guide) {
 
 let request = 0
 async function run() {
-  if (lesson.rust) return rustOutput.value?.request(false)
+  if (project) {
+    nativeSource.value = editor.state.doc.toString()
+    return
+  }
+  if (nativeTask) return nativeOutput.value?.request(false)
   const current = ++request
   clearTimeout(timer)
   running.value = true
@@ -138,7 +147,7 @@ function locate(line: number, column: number) {
 function reset() {
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: lesson.code } })
   confirm.value?.close()
-  if (!lesson.rust) run()
+  if (!nativeTask) run()
 }
 async function copyCode() {
   try {
@@ -159,15 +168,16 @@ onMounted(() => {
     doc: record.drafts[lesson.id] ?? lesson.code,
     extensions: [
       basicSetup, oneDark, EditorView.lineWrapping,
-      lesson.rust ? rust() : lesson.script ? javascript({ typescript: lesson.script.lang === 'ts' }) : lesson.css ? css() : lesson.html ? html() : vue(),
+      project ? projectEditor(project) :
+      lesson.native ? cpp() : lesson.rust ? rust() : lesson.script ? javascript({ typescript: lesson.script.lang === 'ts' }) : lesson.css ? css() : lesson.html ? html() : vue(),
       EditorView.contentAttributes.of({ 'aria-label': file + ' 代码编辑器' }),
       EditorView.updateListener.of(update => {
         if (!update.docChanged) return
         const source = update.state.doc.toString()
         if (source === lesson.code) delete record.drafts[lesson.id]
         else record.drafts[lesson.id] = source
-        if (lesson.rust) {
-          rustSource.value = source
+        if (nativeTask || project) {
+          nativeSource.value = source
           return
         }
         clearTimeout(timer)
@@ -176,7 +186,7 @@ onMounted(() => {
       }),
     ],
   })
-  if (lesson.rust) rustSource.value = editor.state.doc.toString()
+  if (nativeTask) nativeSource.value = editor.state.doc.toString()
   else run()
 })
 onUnmounted(() => {
@@ -193,24 +203,27 @@ onUnmounted(() => {
     <section class="code-area">
       <div class="tool-row">
         <span class="file">
-          <b v-if="lesson.rust" class="rs">RS</b>
+          <b v-if="lesson.native || project" class="lang-badge">{{ course.title }}</b>
+          <b v-else-if="lesson.rust" class="rs">RS</b>
           <b v-else-if="lesson.script" :class="lesson.script.lang">{{ lesson.script.lang.toUpperCase() }}</b>
           <svg v-else-if="lesson.css" viewBox="0 0 32 34"><path fill="#438bff" d="M1 0h30l-3 30-12 4-12-4Z"/><path fill="white" d="M7 6h18l-2 18-7 2-7-2-.5-5h4l.2 2 3.3 1 3.4-1 .4-4H11v-4h9l.3-3H7Z"/></svg>
           <svg v-else-if="lesson.html" viewBox="0 0 32 34"><path fill="#f06532" d="M1 0h30l-3 30-12 4-12-4Z"/><path fill="white" d="M7 6h18v4H12l.4 3H24l-1 11-7 2-7-2-.5-6h4l.2 3 3.3 1 3.4-1 .4-4H8Z"/></svg>
           <svg v-else viewBox="0 0 32 28"><path fill="#42b883" d="M0 0h7l9 15L25 0h7L16 28Z"/><path fill="#a8bdde" d="M7 0h6l3 5 3-5h6l-9 16Z"/></svg>
-          {{ file }}
+          <span v-if="project" :title="file">{{ file.split('/').pop() }}</span><template v-else>{{ file }}</template>
         </span>
         <button v-if="lesson.css" class="markup-toggle" @click="structure?.showModal()">查看 HTML</button>
         <button title="重置代码" @click="confirm?.showModal()"><RotateCcw /></button>
         <button :title="copied ? '已复制' : '复制代码'" @click="copyCode"><Check v-if="copied" /><Copy v-else /></button>
-        <button v-if="lesson.rust && desktop" class="markup-toggle" @click="rustOutput?.request(true)">本机测试</button>
-        <button class="primary" :title="lesson.rust && !desktop ? '检查语法 (Ctrl + Enter)' : '运行 (Ctrl + Enter)'" @click="run">
-          <Play fill="currentColor" />{{ lesson.rust ? (desktop ? '本机运行' : '检查语法') : '运行' }}
+        <button v-if="nativeTask && desktop" class="markup-toggle" @click="nativeOutput?.request(true)">本机测试</button>
+        <button v-if="project" class="primary" title="定位到练习行" @click="locate(project.line, 1)">定位练习</button>
+        <button v-else class="primary" :title="nativeTask && !desktop ? '检查语法 (Ctrl + Enter)' : '运行 (Ctrl + Enter)'" @click="run">
+          <Play fill="currentColor" />{{ nativeTask ? (desktop ? '本机运行' : '检查语法') : '运行' }}
         </button>
       </div>
       <div ref="container" class="editor"></div>
     </section>
-    <RustOutput v-if="lesson.rust" ref="rustOutput" :task="lesson.rust" :source="rustSource" :desktop="desktop"
+    <ProjectOutput v-if="project" :task="project" :kind="lesson.mobile?.kind ?? (lesson.tauri ? 'tauri' : 'qt')" :id="lesson.id" @locate="locate($event, 1)" :source="nativeSource" @check="emit('check', $event)" />
+    <NativeOutput v-else-if="nativeTask" ref="nativeOutput" :task="nativeTask" :source="nativeSource" :desktop="desktop"
       @locate="locate" @check="emit('check', $event)" />
     <ScriptOutput v-else-if="lesson.script" ref="scriptOutput" :task="lesson.script" @locate="locate" @check="emit('check', $event)" />
     <section v-else class="output" :class="{ narrow }">

@@ -1,6 +1,16 @@
 # Momacode
 
-使用 Tauri、Vue 和 TypeScript 开发的编程语言学习软件。可以在顶部切换 HTML、CSS、TS / JS、Rust 和 Vue 3。五门课的收藏、进度、课时草稿分开保存，主题和视图设置共用。
+使用 Tauri、Vue 和 TypeScript 开发的编程语言学习软件。可以在顶部切换 HTML、CSS、TS / JS、C、C++、Qt、Rust、Tauri、Dart、Flutter 和 Vue 3。十一门课的收藏、进度、课时草稿分开保存，主题和视图设置共用。
+
+[下载 Windows 和 Android 版](https://github.com/smilecover/Momacode/releases/latest) · [构建记录](https://github.com/smilecover/Momacode/actions/workflows/installers.yml)
+
+![桌面端学习首页](./docs/previews/desktop.png)
+
+<p align="center">
+  <img src="./docs/previews/mobile.png" alt="手机版学习首页" width="29%">
+  <img src="./docs/previews/mobile-dark.png" alt="深色模式下的 Flutter 课程" width="29%">
+  <img src="./docs/previews/lesson.png" alt="手机端课堂与练习" width="29%">
+</p>
 
 ## 开始学习
 
@@ -29,6 +39,47 @@ HTML 练习区提供 `moma.png`、`sun.svg`、`moon.svg`、`tone.wav` 四个示�
 
 延伸阅读可从 MDN 的[闭包](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Closures)和[使用 Promise](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Using_promises)开始，再结合 TypeScript 手册的[类型收窄](https://www.typescriptlang.org/docs/handbook/2/narrowing.html)、[条件类型](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html)与[映射类型](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html)复习。
 
+### C17 · 12 章 48 节
+
+从 `#c/home` 开始。前四章从编译、链接和标准输入输出讲到函数、数组和二分查找。第 5 至 8 章用交换整数、移动读取位置、校验文本、扩容数组等练习学习指针、对象生存期和动态内存。可对照 [strtol](https://en.cppreference.com/w/c/string/byte/strtol.html) 和 [realloc](https://en.cppreference.com/w/c/memory/realloc.html) 的失败条件复习。
+
+后四章处理二进制数据、文件流、链表、队列、回调、模块与测试。第 12 章交付成绩统计工具。在最后一节的参考程序中逐行输入 60 和 91，输出应为 `2 2 91 75.5`，分别表示人数、及格人数、最高分和平均分。将第二行改成 101，可验证输出 `error 2`。
+
+### C++20 · 12 章 48 节
+
+从 `#cpp/home` 开始，可以独立学习。前五章用构造、复制、移动、析构、对象切片和多态说明资源归属。第 6 至 9 章练习 [vector 与迭代器失效](https://en.cppreference.com/w/cpp/container/vector.html)、标准算法、范围视图、模板、[Concepts](https://en.cppreference.com/w/cpp/language/constraints.html) 与智能指针。最后学习异常处理、流、CMake、[jthread](https://en.cppreference.com/w/cpp/thread/jthread.html)、互斥锁、原子操作和异步任务。
+
+结课项目在 60 分钟内按优先级安排任务。同分保留输入顺序，时间不够就跳过。把下面三行粘贴到参考程序的「标准输入」，应先后输出 high、mid 和 left 0。
+
+```text
+low 1 40
+high 5 35
+mid 3 25
+```
+
+### C 与 C++ 练习说明
+
+- 桌面端调用本机 `clang` 和 `clang++`，请确保它们在 PATH 中。Windows 还需要可用的 C/C++ 标准库、Windows SDK 和链接器，本项目在 LLVM 与 Visual Studio C++ 工具链下验证。
+- 「本机运行」默认使用第一组输入。切换到「控制台」可更改输入。非空输入末尾自动补一个缺失的换行，然后关闭标准输入。空输入直接读到 EOF。
+- 「本机测试」只编译一次，每个用例启动新进程。成功退出且标准输出符合预期才通过。比较时统一 CRLF 和 LF，忽略末尾一个换行，保留其他空白。编译限时 30 秒，单次程序限时 5 秒，源码上限 128 KiB，单组输入上限 16 KiB，标准输出和错误输出各显示约 32 KiB。
+- **程序以当前用户权限在本机执行，可以访问文件和网络，请只运行可信代码。** 只有明确确认后才会执行。安卓和浏览器使用编辑器做基础语法预习，完整的类型、链接和运行结果以桌面端为准。
+
+### Qt 6.8 · 12 章 60 节
+
+从 `#qt/home` 进入。建议先熟悉 C++ 的类、指针与 Lambda。每节都配有完整的 CMake 工程、预期效果、易错点、深入实验和随堂自测。答对自测记录进度，草稿与收藏在 Qt 课程中独立保存。
+
+| 章节 | 学习内容 | 对照阅读 |
+| --- | --- | --- |
+| 1–2 | Qt Creator、Kit、Designer、事件循环、对象树、信号槽和属性 | [CMake 工程](https://doc.qt.io/qt-6/cmake-get-started.html)、[信号与槽](https://doc.qt.io/qt-6/signalsandslots.html) |
+| 3–5 | Widgets 表单、布局、事件过滤、自绘、资源、列表与委托 | [模型与视图](https://doc.qt.io/qt-6/model-view-programming.html) |
+| 6–8 | JSON 存档、SQLite 事务、网络协议、线程和任务取消 | [QSaveFile](https://doc.qt.io/qt-6/qsavefile.html)、[线程和 QObject](https://doc.qt.io/qt-6/threads-qobject.html) |
+| 9–10 | QML 绑定、动画、列表、导航、动态加载、C++ 类型注册 | [属性绑定](https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html)、[定义 QML 类型](https://doc.qt.io/qt-6/qtqml-cppintegration-definetypes.html) |
+| 11–12 | Qt Test、性能分析、发布和学习清单实战 | [Windows 部署](https://doc.qt.io/qt-6/windows-deployment.html)、[Android 部署工具](https://doc.qt.io/qt-6/android-deploy-qt-tool.html) |
+
+点击「定位练习」跳到高亮的原始行号。应用仅将这一行的词法单元与参考写法比对，其他可行写法可能无法匹配。浏览器、Android 和 Windows 版均不内置 Qt 编译器。点「工程文件」逐个复制当前草稿和配套文件到同一目录，或从源码包中选择对应课时的 `starter` 和 `solution`。用 Qt Creator 打开其中一个目录的 CMakeLists.txt，选择 Qt 6.8 桌面 Kit 并单独构建。第 11 章的 Android 构建另需配置相应 Kit。
+
+最后一节的参考实现位于导出目录的 `12-5/solution`。用两条任务测试勾选、删除和重新启动，再用备份过的练习文件测试损坏恢复。存档位于应用数据目录的 `study-board.json`。
+
 ### Rust 2024 · 12 章 72 节
 
 点击顶部「Rust」进入课程（`#rust/home`）。每节都可以先读示例和用例，尝试修复代码，再用参考答案、深入实验和自测检查理解。
@@ -48,6 +99,39 @@ HTML 练习区提供 `moma.png`、`sun.svg`、`moon.svg`、`tone.wav` 四个示�
 "Rust,12", "Vue,5", "Rust,8" | cargo run --quiet -- --min 20
 ```
 
+### Tauri 2 · 12 章 60 节
+
+从 `#tauri/home` 进入。建议先掌握 Vue 3 的响应式状态、TypeScript 的异步调用和 Rust 的所有权、Result 与枚举。前 11 章是独立实验，第 12 章用五个独立阶段完成“小墨记忆卡”。所有示例默认使用 Vue、TypeScript、Vite 和 Rust。
+
+| 章节 | 主要实验 | 延伸阅读 |
+| --- | --- | --- |
+| 1–2 | WebView 与宿主、启动流程、命令注册、Serde、结构化错误和二进制响应 | [环境准备](https://v2.tauri.app/start/prerequisites/)、[调用 Rust](https://v2.tauri.app/develop/calling-rust/) |
+| 3–5 | 表单、异步竞态、锁、版本冲突、事件、Channel 与协作取消 | [状态管理](https://v2.tauri.app/develop/state-management/)、[向前端发送消息](https://v2.tauri.app/develop/calling-frontend/) |
+| 6–7 | 多窗口、原生菜单、命令授权、资源范围与内容安全策略 | [Capabilities](https://v2.tauri.app/security/capabilities/)、[Scope](https://v2.tauri.app/security/scope/)、[CSP](https://v2.tauri.app/security/csp/) |
+| 8–9 | 对话框、插件初始化、资源表、路径解析、原子替换和数据迁移 | [插件开发](https://v2.tauri.app/develop/plugins/)、[资源目录](https://v2.tauri.app/develop/resources/) |
+| 10–11 | Rust 单元测试、mockIPC、模拟运行时、批处理、Windows 与 Android 打包 | [Windows 安装包](https://v2.tauri.app/distribute/windows-installer/)、[Android 签名](https://v2.tauri.app/distribute/sign/android/)、[桌面更新器](https://v2.tauri.app/plugin/updater/) |
+| 12 | 记忆卡片、表单校验、复习记录、可靠保存和乐观并发控制 | [项目生成代码](./src/tauri-course/deck.ts) |
+
+在「工程文件」中切换前后端文件查看调用链。点行号可定位到对应练习，当前课时共用一份草稿。应用内检查仅比对高亮行的写法，等价写法可能不匹配。应用不会编译或执行整套 Tauri 工程。源码包的 `starter` 和 `solution` 分别是初始工程和参考实现，每节有独立的说明。相同课时的两个版本共享练习数据，请只使用测试内容。
+
+在所选工程的 package.json 所在目录执行 `pnpm install` 和 `pnpm tauri dev`。10-2 的模拟调用用 `pnpm dev` 在浏览器验证。最终项目位于 `12-5/solution`，可以执行 `cargo test --manifest-path src-tauri/Cargo.toml` 验证冲突处理、复习删除和存档恢复。应用数据目录内的 `deck-v1.json` 仅记录实验卡片。Android 开发需另外配置目标平台环境，11-5 只模拟离线更新元数据选择。
+
+### Dart · 12 章 60 节
+
+从 `#dart/home` 进入。前 6 章学习参数和类型推断、空安全、集合与惰性求值、对象设计、泛型、[模式匹配](https://dart.dev/language/patterns)和数据边界。第 7 至 11 章用逆序搜索、跨块 UTF-8 解码、回环 HTTP 服务等例子学习 [Future、Stream 与 Isolate](https://dart.dev/language/concurrency)、缓存、测试和性能。每节提供可独立运行的控制台程序和预期标准输出。
+
+安装 Dart 3.6 或以上的 3.x SDK，Flutter SDK 已包含 Dart。解压课程源码包，进入相应的 `starter` 或 `solution`，执行 `dart pub get` 和 `dart run bin/main.dart`。在 `dart/12-5/solution` 中运行 `dart run bin/main.dart books.json --json`，复制输出的书单。去掉 `--json` 可以直接查看总进度和下一页。
+
+### Flutter · 12 章 60 节
+
+从 `#flutter/home` 进入。建议先掌握 Dart 的类、空安全、集合与异步。示例使用 Flutter 3.50.4、Dart 3.14.4 和 [独立的 material_ui 包](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)。从[约束与布局](https://docs.flutter.dev/ui/layout/constraints)到列表身份、表单、状态生命周期与导航，再学习[应用架构](https://docs.flutter.dev/app-architecture/guide)、异步竞态、动画、读屏语义、[平台通道](https://docs.flutter.dev/platform-integration/platform-channels)、偏好存储、[组件测试](https://docs.flutter.dev/cookbook/testing/widget/introduction)与打包。
+
+先按[官方安装指引](https://docs.flutter.dev/install)准备开发环境。用 `flutter create --empty moma_lab` 创建目标平台工程，将课时目录内的文件按路径复制到工程根目录，使用示例的 pubspec.yaml。执行 `flutter pub get`、`flutter analyze`、`flutter run`。有 test 目录时可以执行 `flutter test`。第 10 章第 3 节故意省略原生处理器来练习回退逻辑。
+
+在 `flutter/12-5/solution` 的小墨书房里打开右上角导入导出面板。使用练习数据，先复制当前内容留作备份，再粘贴 Dart 导出的 JSON 替换原书单。给海风加一页，总进度应从 5/7 变成 6/7。重新打开应用验证进度，再复制 JSON 交回命令行工具。项目用 [shared_preferences](https://pub.dev/packages/shared_preferences) 保存小型练习书单，重要数据请另作备份。
+
+两门课在应用内只比对高亮行，等价写法可能不匹配。Flutter 的「参考界面」显示参考实现的测试截图。运行自己的修改需要本机 SDK。初始工程有意保留逻辑或编译错误，参考代码位于对应的 solution 目录。
+
 ### Vue 3 · 6 章 24 节
 
 在「代码练习」中编辑 `App.vue`，停下输入半秒后会自动编译，也可按 `Ctrl+Enter` 重新运行。练习支持 JavaScript、`<script setup>`、`<template>` 和普通 CSS。Vue 编译器与运行时随应用提供，练习区没有第三方依赖安装功能。
@@ -57,13 +141,40 @@ HTML 练习区提供 `moma.png`、`sun.svg`、`moon.svg`、`tone.wav` 四个示�
 ## 本地开发
 
 - `pnpm install` 安装前端依赖
+- `pnpm test:mobile` 核对两门课的 120 节与练习行。`pnpm export:mobile` 导出到 `src-tauri/target/mobile-lessons`，重新导出会更新同名文件。`pnpm verify:mobile` 用本机 Dart 和 Flutter SDK 运行参考程序、比对输出、分析并挂载组件，测试中使用内存存储。
+- `pnpm test:tauri` 核对 Tauri 课程、工程文件与 75 个练习行。`pnpm export:tauri` 把课程导出到 `src-tauri/target/tauri-lessons`。用 `pnpm verify:tauri` 可再对参考工程运行 vue-tsc、Vite、Cargo 检查和配套 Rust 单测，需要桌面开发环境。重新导出会更新同名文件，先复制到其他目录再练习。
+- `pnpm test:qt` 检查 Qt 课程结构、参考修改与关键行对照。用 `pnpm export:qt` 将每节的题面、初始工程和参考工程导出到 `src-tauri/target/qt-lessons`，再次导出会更新同名文件。请复制到其他目录后练习。
+- `pnpm test:native` 使用 Node.js 24.4+ 和 Clang 验证 C 与 C++ 的初始代码及参考解。运行 `pnpm test:native cpp 6 9` 单独验证 C++ 第 6 到 9 章
 - `pnpm test:rust` 使用 Node.js 24.4+ 和本机 rustc 编译并执行仓库内的 Rust 课程，检查参考答案、断言、初始代码和最终命令行项目。可用 `pnpm test:rust 2 6` 单独验证第 2 和第 6 章
 - `pnpm tauri dev` 启动桌面开发环境
 - `pnpm tauri build` 构建桌面应用
 
 ## Windows 和 Android 打包
 
-两端共用五门课程，进度、草稿和收藏保存在各自设备。安卓端可以编辑 Rust、检查语法、查看用例和完成自测。Rust 本机编译与单元测试仅在桌面端启用。
+从 [GitHub Releases](https://github.com/smilecover/Momacode/releases/latest) 下载 Windows x64 安装程序或 Android 通用 APK。每个版本附有 `SHA256SUMS.txt`。
+
+Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白处可以移动窗口，双击切换最大化与还原，拖动边缘调整大小。圆角和阴影随 Windows 版本与系统设置变化。手机上点击顶部课程名可切换课程并查看各门课的进度，底部导航可切换首页、目录、练习和收藏。界面动画遵循系统的减少动态效果设置。
+
+**安卓升级提醒**　从 0.6.0 起，GitHub 构建使用 Momacode 专用签名，无法覆盖使用本机调试证书的旧测试版。卸载会清除本机学习记录、收藏和草稿。请先保存需要的内容。后续版本沿用同一专用签名。
+
+两端共用十一门课程，进度、草稿和收藏保存在各自设备。安卓端可以编辑 C、C++ 和 Rust、检查语法、查看用例和完成自测。这三门课的本机编译与测试仅在桌面端启用。
+
+### GitHub 自动构建
+
+[安装包工作流](./.github/workflows/installers.yml) 在推送到 `main` 或手动运行时，分别构建 Windows x64 NSIS 和 Android 四架构 APK。[Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 中的构建产物保留 14 天。推送与项目版本匹配的 `v主版本.次版本.修订号` 标签会在两端验证通过后创建公开 Release 并附上安装包和校验文件。
+
+1. 同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 和 `src-tauri/Cargo.lock` 中 Momacode 的版本号，提交要发布的代码。
+2. 在 PowerShell 执行以下命令，将主分支和当前版本标签一起推送。
+
+```powershell
+$version = (Get-Content -Raw package.json | ConvertFrom-Json).version
+git tag "v$version"
+git push --atomic origin main "v$version"
+```
+
+安卓签名使用仓库 Actions Secrets 中的 `MOMACODE_ANDROID_KEYSTORE_BASE64` 和 `MOMACODE_ANDROID_PASSWORD`。前者是别名为 `momacode` 的 PKCS12 文件的 Base64 内容，后者是密钥库与私钥共用的密码。工作流核对签名证书指纹、应用 ID、版本及四种架构。仓库不保存密钥库或密码。Windows 安装包会校验架构与 NSIS 完整性，当前未进行代码签名。
+
+### 手动构建
 
 - Windows x64 可运行 `pnpm tauri build --bundles nsis`。安装向导支持简体中文和英语，默认安装到当前用户目录。通常可在 `src-tauri/target/release/bundle/nsis/` 找到安装程序。
 - Android 项目位于 `src-tauri/gen/android/`，无需重复初始化。本次使用 JDK 17、Android SDK 36 和 NDK 29，设置 `JAVA_HOME`、`ANDROID_HOME`、`NDK_HOME` 后运行下列命令。默认构建包含四种架构的通用 APK。
@@ -73,8 +184,8 @@ rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-andro
 pnpm tauri android build --apk --ci
 ```
 
-Android 构建产物位于 `src-tauri/gen/android/app/build/outputs/apk/universal/release/`。项目没有内置签名密钥。使用自己的密钥发布时，按照 [Tauri 安卓签名指南](https://v2.tauri.app/distribute/sign/android/) 配置签名，并保管好密钥。测试 APK 使用本机 Android 调试证书，正式发布前请更换。更换签名后，原测试版可能需要卸载重装，卸载会移除本机学习记录。
+Android 构建产物位于 `src-tauri/gen/android/app/build/outputs/apk/universal/release/`。本地构建默认输出未签名 APK。需要单独配置签名时参阅 [Tauri 安卓签名指南](https://v2.tauri.app/distribute/sign/android/)。
 
-课程内容在 [html-course.ts](./src/html-course.ts)、[css-course.ts](./src/css-course.ts)、[ts-course.ts](./src/ts-course.ts)、[Rust 课程](./src/rust-course/index.ts) 和 [course.ts](./src/course.ts)。[编辑器](./src/components/Playground.vue) 根据课程选择 [HTML 预览](./src/html-preview.ts)、[CSS 预览](./src/css-preview.ts)、[TS / JS 练习](./src/script-engine.ts)、[Rust 练习](./src/components/RustOutput.vue) 或 [Vue 预览](./src/preview.ts)。
+课程内容在 [html-course.ts](./src/html-course.ts)、[css-course.ts](./src/css-course.ts)、[ts-course.ts](./src/ts-course.ts)、[C 和 C++ 课程](./src/native-course/index.ts)、[Qt 课程](./src/qt-course/index.ts)、[Rust 课程](./src/rust-course/index.ts)、[Tauri 课程](./src/tauri-course/index.ts)、[Dart 课程](./src/mobile-course/dart.ts)、[Flutter 课程](./src/mobile-course/flutter.ts) 和 [course.ts](./src/course.ts)。[编辑器](./src/components/Playground.vue) 根据课程选择 [HTML 预览](./src/html-preview.ts)、[CSS 预览](./src/css-preview.ts)、[TS / JS 练习](./src/script-engine.ts)、[C、C++ 和 Rust 练习](./src/components/NativeOutput.vue)、[Qt、Tauri、Dart 和 Flutter 工程练习](./src/components/ProjectOutput.vue) 或 [Vue 预览](./src/preview.ts)。
 
 [应用图标与小墨立绘](./src/assets/brand/README.md) · [课程插画](./src/assets/course/README.md)

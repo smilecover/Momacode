@@ -1,16 +1,26 @@
 {
   "name": "momacode",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "test:rust": "node scripts/check-rust.mjs",
+    "test:native": "node scripts/check-native.mjs",
+    "test:qt": "node scripts/check-qt.mjs",
+    "export:qt": "node scripts/check-qt.mjs --export",
+    "test:tauri": "node scripts/check-tauri.mjs",
+    "export:tauri": "node scripts/check-tauri.mjs --export",
+    "verify:tauri": "node scripts/check-tauri.mjs --verify",
+    "test:mobile": "node scripts/check-mobile.mjs",
+    "export:mobile": "node scripts/check-mobile.mjs --export",
+    "verify:mobile": "node scripts/check-mobile.mjs --verify",
     "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
+    "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lang-css": "6.3.1",
     "@codemirror/lang-html": "6.4.12",
     "@codemirror/lang-javascript": "6.2.5",

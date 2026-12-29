@@ -1,0 +1,61 @@
+/* Keep interactions immediate and avoid a permanent animation loop on mobile. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero, .subpage > .page-heading, .class-nav, .quiz .feedback, .lesson-intro .passed {
+    animation: appear .28s var(--curve) backwards;
+  }
+  .hero-content, .subpage > .panel, .chapter-card {
+    animation: rise .34s var(--curve) backwards;
+  }
+  .hero-content { animation-delay: 45ms; }
+  .chapter-card:nth-child(2) { animation-delay: 35ms; }
+  .chapter-card:nth-child(3) { animation-delay: 70ms; }
+  .chapter-card:nth-child(4) { animation-delay: 95ms; }
+  .chapter-card:nth-child(n+5) { animation-delay: 120ms; }
+  .chapter-card { transition: box-shadow .26s, transform .26s var(--curve), border-color .22s; }
+  .chapter-meta .open-arrow { transition: transform .26s var(--curve), background-color .22s, color .22s; }
+  .chapter-card .art { transition: transform .38s var(--curve); }
+  .view-buttons::before, nav::before, .accordion > svg, .page-heading button svg, .course-picker svg {
+    transition: transform .3s var(--curve);
+  }
+  .unfold-enter-active, .unfold-leave-active {
+    transition: grid-template-rows .24s var(--curve), opacity .18s;
+  }
+  .unfold-enter-from, .unfold-leave-to { grid-template-rows: 0fr; opacity: 0; }
+  .unfold-leave-active { pointer-events: none; }
+  .overlay[open] { animation: reveal .24s var(--curve); }
+  .overlay[open]::backdrop { animation: appear .18s ease-out; }
+  .theme svg { animation: turn-icon .32s var(--curve); }
+  .quiz button.right svg, .save[aria-pressed="true"]:focus svg, nav .active svg {
+    animation: pop .32s var(--curve);
+  }
+  .quiz button:is(.right,.wrong) span { transition: background-color .2s, color .2s; }
+  .chapter-card:active, .primary:active, .secondary:active, .icon-button:active, .course-options a:active,
+  .course-picker:active, .quiz button:active { transform: scale(.975); transition-duration: 90ms; }
+  progress::-webkit-progress-value { transition: width .4s var(--curve); }
+  .overall progress { transform-origin: left; animation: fill-track .42s var(--curve) backwards; }
+  .reading, .output, .panel, .topbar, .chapter-card, .view-buttons, .lesson-row { transition-property: background-color, border-color, color, box-shadow, transform; transition-duration: .22s; }
+}
+@media (hover:hover) and (prefers-reduced-motion: no-preference) {
+  .chapter-card:hover:not(:active) { transform: translateY(-4px); }
+  .chapter-card:hover .art { transform: translateY(-53%) rotate(4deg) scale(1.065); }
+  .chapter-card:hover .open-arrow { transform: translateX(3px); }
+  .start::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, #fff3 50%, transparent 70%);
+    transform: translateX(-100%);
+  }
+  .start:hover::after { transform: translateX(100%); transition: transform .58s var(--curve); }
+}
+@media (max-width: 530px) and (prefers-reduced-motion: no-preference) {
+  .course-sheet[open] { animation: slide-sheet .28s var(--curve); }
+}
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes reveal { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes slide-sheet { from { opacity: .3; transform: translateY(48px); } }
+@keyframes turn-icon { from { opacity: .2; transform: rotate(-60deg) scale(.72); } }
+@keyframes pop { 0% { transform: scale(.78); } 52% { transform: scale(1.12); } }
+@keyframes fill-track { from { transform: scaleX(0); } }

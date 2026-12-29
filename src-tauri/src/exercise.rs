@@ -1,6 +1,6 @@
 use std::{
     fs,
-    io::Read,
+    io::{Read, Seek, Write},
     process::{Command, Stdio},
     sync::{Mutex, mpsc},
     thread,
@@ -39,20 +39,30 @@ fn capture(mut pipe: impl Read + Send + 'static) -> mpsc::Receiver<String> {
     rx
 }
 
-fn execute(cmd: &mut Command, compile: bool) -> Result<Output, String> {
+fn execute(cmd: &mut Command, compiler: Option<&str>, input: &str) -> Result<Output, String> {
+    let compile = compiler.is_some();
+    let stdin = if input.is_empty() {
+        Stdio::null()
+    } else {
+        let mut file = tempfile::tempfile().map_err(|e| e.to_string())?;
+        file.write_all(input.as_bytes())
+            .and_then(|_| file.rewind())
+            .map_err(|e| e.to_string())?;
+        Stdio::from(file)
+    };
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
     let mut child = cmd
-        .stdin(Stdio::null())
+        .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|err| {
-            if compile {
-                format!("无法启动 rustc，请安装 Rust 工具链并检查 PATH。{err}")
+            if let Some(name) = compiler {
+                format!("无法启动 {name}，请安装对应工具链并检查 PATH。{err}")
             } else {
                 format!("无法启动练习程序。{err}")
             }
@@ -92,10 +102,19 @@ fn execute(cmd: &mut Command, compile: bool) -> Result<Output, String> {
     })
 }
 
-fn run(source: String, test: bool) -> Result<Output, String> {
+enum Language {
+    Rust(bool),
+    C,
+    Cpp,
+}
+
+fn run(source: String, language: Language, inputs: Vec<String>) -> Result<Vec<Output>, String> {
     let _guard = RUNNER
         .try_lock()
-        .map_err(|_| "上一个 Rust 任务仍在执行，请稍候再试。")?;
+        .map_err(|_| "上一个编译任务仍在执行，请稍候再试。")?;
+    if inputs.is_empty() || inputs.len() > 6 || inputs.iter().any(|s| s.len() > 16384) {
+        return Err("请提供 1 到 6 组输入，每组最多 16 KiB。".into());
+    }
     if source.len() > 128 * 1024 {
         return Err("单次练习源码最多 128 KiB。".into());
     }
@@ -106,31 +125,52 @@ fn run(source: String, test: bool) -> Result<Output, String> {
     let exe = dir
         .path()
         .join(format!("exercise{}", std::env::consts::EXE_SUFFIX));
-    fs::write(dir.path().join("main.rs"), source).map_err(|e| e.to_string())?;
-    let mut compiler = Command::new("rustc");
-    compiler.current_dir(dir.path()).args([
-        "--edition=2024",
-        "--error-format=short",
-        "--color=never",
-        "-C",
-        "debuginfo=0",
-    ]);
+    let (name, file, standard) = match language {
+        Language::Rust(_) => ("rustc", "main.rs", "--edition=2024"),
+        Language::C => ("clang", "main.c", "-std=c17"),
+        Language::Cpp => ("clang++", "main.cpp", "-std=c++20"),
+    };
+    let test = matches!(language, Language::Rust(true));
+    fs::write(dir.path().join(file), source).map_err(|e| e.to_string())?;
+    let mut compiler = Command::new(name);
+    compiler.current_dir(dir.path()).arg(standard);
+    if matches!(language, Language::Rust(_)) {
+        compiler.args(["--error-format=short", "--color=never", "-C", "debuginfo=0"]);
+    } else {
+        compiler.args([
+            "-Wall",
+            "-Wextra",
+            "-pedantic",
+            "-fno-color-diagnostics",
+            "-fdiagnostics-format=clang",
+        ]);
+        #[cfg(windows)]
+        compiler.arg("-D_CRT_SECURE_NO_WARNINGS");
+        #[cfg(not(windows))]
+        compiler.args(["-pthread", "-lm"]);
+    }
     if test {
         compiler.arg("--test");
     }
-    compiler.arg("main.rs").arg("-o").arg(&exe);
-    let build = execute(&mut compiler, true)?;
+    compiler.arg(file).arg("-o").arg(&exe);
+    let build = execute(&mut compiler, Some(name), "")?;
     if !build.success {
-        return Ok(build);
+        return Ok(vec![build]);
     }
     let mut program = Command::new(exe);
     program.current_dir(dir.path());
     if test {
         program.args(["--test-threads=1", "--color=never"]);
     }
-    let mut output = execute(&mut program, false)?;
-    output.stderr.insert_str(0, &build.stderr);
-    Ok(output)
+    let mut outputs = Vec::new();
+    for input in inputs {
+        let mut output = execute(&mut program, None, &input)?;
+        if outputs.is_empty() {
+            output.stderr.insert_str(0, &build.stderr);
+        }
+        outputs.push(output);
+    }
+    Ok(outputs)
 }
 
 #[tauri::command]
@@ -142,7 +182,26 @@ pub async fn rust_exercise(
     if window.label() != "main" {
         return Err("仅学习主窗口可启动 Rust 练习。".into());
     }
-    tauri::async_runtime::spawn_blocking(move || run(source, test))
+    tauri::async_runtime::spawn_blocking(move || {
+        run(source, Language::Rust(test), vec![String::new()])
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map(|mut outputs| outputs.remove(0))
+}
+
+#[tauri::command]
+pub async fn c_exercise(
+    window: tauri::WebviewWindow,
+    source: String,
+    cpp: bool,
+    inputs: Vec<String>,
+) -> Result<Vec<Output>, String> {
+    if window.label() != "main" {
+        return Err("仅学习主窗口可启动练习。".into());
+    }
+    let language = if cpp { Language::Cpp } else { Language::C };
+    tauri::async_runtime::spawn_blocking(move || run(source, language, inputs))
         .await
         .map_err(|e| e.to_string())?
 }

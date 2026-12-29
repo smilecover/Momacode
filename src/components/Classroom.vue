@@ -8,9 +8,9 @@ import Playground from './Playground.vue'
 import './classroom.css'
 
 const { lesson, practice } = defineProps<{ lesson: Lesson, practice: boolean }>()
-const guide = lesson.html ?? lesson.css ?? lesson.script ?? lesson.rust
-const explore = lesson.rust?.explore ?? lesson.script?.explore
-const matchLabel = lesson.rust ? '测试已通过' : lesson.script ? '检查已通过' : lesson.css ? '样式已匹配' : '结构已匹配'
+const guide = lesson.html ?? lesson.css ?? lesson.script ?? lesson.rust ?? lesson.native ?? lesson.qt ?? lesson.tauri ?? lesson.mobile
+const explore = lesson.mobile?.explore ?? lesson.tauri?.explore ?? lesson.qt?.explore ?? lesson.native?.explore ?? lesson.rust?.explore ?? lesson.script?.explore
+const matchLabel = lesson.qt || lesson.tauri || lesson.mobile ? '关键行已匹配' : lesson.rust || lesson.native ? '测试已通过' : lesson.script ? '检查已通过' : lesson.css ? '样式已匹配' : '结构已匹配'
 const chapter = chapters.value[lesson.chapter - 1]
 const position = lessons.value.indexOf(lesson)
 const previous = lessons.value[position - 1]
@@ -24,14 +24,28 @@ const showList = ref(false)
 const celebrating = ref(false)
 const reference = ref<HTMLDialogElement>()
 const reading = ref<HTMLElement>()
+const sectionIndex = ref(0)
 const matches = ref(false)
 study.value.last = lesson.id
 const codeTokens = lesson.css ? /(<[^<>]+>|#[0-9a-f]{6}\b|[.#:]?[a-zA-Z-][\w.-]*(?:\([^()]*\))?|\d+(?:\.\d+)?(?:px|rem|em|vw|fr|ms|s|%)?)/g : /(<[^<>]+>|[a-zA-Z][\w.-]*(?:="[^"]*")?)/g
 
-function jump(section: string) {
-  if (!reading.value) return
-  if (!section) reading.value.scrollTop = 0
-  else reading.value.querySelector(section)?.scrollIntoView({ block: 'nearest' })
+function jump(index: number) {
+  const article = reading.value
+  if (!article) return
+  sectionIndex.value = index
+  const target = article.querySelector(['.lesson-intro', '.assignment', '.quiz'][index])
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  if (index === 0 && article.scrollHeight > article.clientHeight) article.scrollTo({ top: 0, behavior })
+  else target?.scrollIntoView({ block: 'start', behavior })
+}
+
+function trackReading() {
+  const article = reading.value
+  if (!article || article.scrollHeight <= article.clientHeight) return
+  const top = article.getBoundingClientRect().top + 85
+  const atEnd = article.scrollHeight - article.clientHeight - article.scrollTop < 3
+  if (atEnd || article.querySelector('.quiz')!.getBoundingClientRect().top < top) sectionIndex.value = 2
+  else sectionIndex.value = article.querySelector('.assignment')!.getBoundingClientRect().top < top ? 1 : 0
 }
 
 async function switchLesson() {
@@ -77,14 +91,13 @@ async function choose(i: number) {
       <button v-if="guide" class="reference-link" @click="reference?.showModal()">参考答案</button>
     </div>
     <div class="workspace">
-      <article v-if="!practice" ref="reading" class="panel reading">
-        <div v-if="guide" class="jump-links">
-          <button @click="jump('')">知识讲解</button>
-          <button @click="jump('.assignment')">动手练习</button>
-          <button @click="jump('.quiz')">随堂自测</button>
+      <article v-if="!practice" ref="reading" class="panel reading" @scroll.passive="trackReading">
+        <div v-if="guide" class="jump-links" :style="{ '--section': sectionIndex }">
+          <button v-for="(label, i) in ['知识讲解', '动手练习', '随堂自测']" :key="label"
+            :aria-current="sectionIndex === i ? 'location' : undefined" @click="jump(i)">{{ label }}</button>
         </div>
         <div class="lesson-intro">
-          <span><b v-if="lesson.rust">Rust 2024</b><b v-else-if="lesson.script">{{ lesson.script.lang === 'ts' ? 'TypeScript' : 'JavaScript' }}</b>课时 {{ lesson.chapter }}.{{ lesson.number }} · {{ lesson.minutes }} 分钟</span>
+          <span><b v-if="lesson.mobile">{{ lesson.mobile.kind === 'dart' ? 'Dart 3' : 'Flutter' }}</b><b v-else-if="lesson.tauri">Tauri 2</b><b v-else-if="lesson.qt">Qt 6.8</b><b v-else-if="lesson.native">{{ lesson.native.lang === 'c' ? 'C17' : 'C++20' }}</b><b v-else-if="lesson.rust">Rust 2024</b><b v-else-if="lesson.script">{{ lesson.script.lang === 'ts' ? 'TypeScript' : 'JavaScript' }}</b>课时 {{ lesson.chapter }}.{{ lesson.number }} · {{ lesson.minutes }} 分钟</span>
           <span v-if="isDone(lesson)" class="passed"><CircleCheck />已完成</span>
         </div>
         <h1>{{ lesson.title }}</h1>
@@ -118,7 +131,7 @@ async function choose(i: number) {
             <span>{{ 'ABC'[i] }}</span>{{ option }}
             <Check v-if="i === answer && i === lesson.answer" /><X v-else-if="i === answer" />
           </button>
-          <p v-if="answer !== null" ref="feedback" class="feedback" role="status">
+          <p v-if="answer !== null" :key="answer" ref="feedback" class="feedback" :class="{ correct: answer === lesson.answer }" role="status">
             <b>{{ answer === lesson.answer ? '答对了！' : '再想一想。' }}</b>{{ lesson.reason }}
           </p>
           <small v-else>答对即可完成本课时。</small>
