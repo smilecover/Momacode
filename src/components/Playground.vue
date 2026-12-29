@@ -20,7 +20,10 @@ import { renderHtml } from '../html-preview'
 import { course, settings, study, storageError } from '../study'
 import type { Lesson } from '../course'
 
-const { lesson } = defineProps<{ lesson: Lesson }>()
+type Exercise = Pick<Lesson, 'id' | 'code' | 'rust' | 'native' | 'script' | 'css' | 'qt' | 'tauri' | 'mobile'> & {
+  html?: Pick<NonNullable<Lesson['html']>, 'selector' | 'text'>
+}
+const { lesson, example } = defineProps<{ lesson: Exercise, example?: boolean }>()
 const emit = defineEmits<{ check: [matched: boolean] }>()
 const matches = ref(false)
 const nativeTask = lesson.rust ?? lesson.native
@@ -237,8 +240,8 @@ onUnmounted(() => {
           title="对照浏览器计算值和练习目标" aria-live="polite" @click="inspection?.showModal()">
           {{ running ? '正在更新' : matches ? '样式已匹配' : '等待练习' }}<ChevronRight />
         </button>
-        <span v-else class="run-status" :class="{ error: error || runtimeError, pending: guide && !matches }" aria-live="polite">
-          {{ error ? '编译失败' : running ? '正在更新' : runtimeError ? '运行出错' : !guide ? '自动运行' : matches ? '结构已匹配' : '等待练习' }}
+        <span v-else class="run-status" :class="{ error: error || runtimeError, pending: !example && guide && !matches }" aria-live="polite">
+          {{ error ? '编译失败' : running ? '正在更新' : runtimeError ? '运行出错' : example || !guide ? '自动运行' : matches ? '结构已匹配' : '等待练习' }}
         </span>
       </div>
       <pre v-if="error" class="compile-error" role="alert">{{ error }}</pre>

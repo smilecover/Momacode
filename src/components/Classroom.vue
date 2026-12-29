@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { defineAsyncComponent, nextTick, ref } from 'vue'
 import { ArrowLeft, ArrowRight, Bookmark, Check, ChevronDown, CircleCheck, Lightbulb, List, SquareTerminal, X } from '@lucide/vue'
 import { pad, type Lesson } from '../course'
-import { chapters, course, isDone, isSaved, lessons, link, markDone, percent, study, toggleSaved } from '../study'
+import { chapters, course, isDone, isSaved, lessons, link, markDone, percent, settings, study, toggleSaved } from '../study'
 import LessonList from './LessonList.vue'
 import Playground from './Playground.vue'
 import './classroom.css'
 
 const { lesson, practice } = defineProps<{ lesson: Lesson, practice: boolean }>()
+const TagLinks = defineAsyncComponent(() => import('./TagLinks.vue'))
+const language = settings.course
 const guide = lesson.html ?? lesson.css ?? lesson.script ?? lesson.rust ?? lesson.native ?? lesson.qt ?? lesson.tauri ?? lesson.mobile
 const explore = lesson.mobile?.explore ?? lesson.tauri?.explore ?? lesson.qt?.explore ?? lesson.native?.explore ?? lesson.rust?.explore ?? lesson.script?.explore
 const matchLabel = lesson.qt || lesson.tauri || lesson.mobile ? '关键行已匹配' : lesson.rust || lesson.native ? '测试已通过' : lesson.script ? '检查已通过' : lesson.css ? '样式已匹配' : '结构已匹配'
@@ -74,6 +76,7 @@ async function choose(i: number) {
   <section class="classroom" :class="{ practice }">
     <div class="class-nav">
       <a class="back-link" :href="link('catalog/' + lesson.chapter)"><List />课程目录</a>
+      <a v-if="practice && (language === 'html' || language === 'vue3')" class="practice-tags" :href="link('tags')">标签手册</a>
       <span class="slash">/</span>
       <button class="chooser" @click="switchLesson">
         {{ practice ? lesson.title : '第 ' + pad(lesson.chapter) + ' 章 · ' + chapter.title }}<ChevronDown />
@@ -110,6 +113,7 @@ async function choose(i: number) {
           <p class="pitfall"><strong>易错点</strong>{{ guide.pitfall }}</p>
         </template>
         <p v-else class="explain">{{ lesson.explanation }}</p>
+        <TagLinks v-if="language === 'html' || language === 'vue3'" :lang="language" :code="lesson.code" />
         <div class="assignment">
           <strong><img src="/momacode.png" alt="小墨">动手试试</strong>
           <p>{{ lesson.task }}</p>

@@ -145,6 +145,7 @@ jobs:
       - name: Package static website
         if: matrix.platform == 'web'
         run: |
+          pnpm run test:handbook
           pnpm build
           mkdir -p out
           test -s dist/index.html

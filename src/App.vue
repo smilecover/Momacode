@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import {
   ArrowRight, BookOpen, Bookmark, Check, ChevronDown, ChevronRight, CircleCheck, Clock3, GraduationCap,
   House, Layers, LayoutGrid, List, Moon, Play, Search, SquareTerminal, Sun, X, CloudDownload,
-  AppWindow, Braces, CodeXml, Boxes, Cpu, FileCode2, Feather, Hexagon, Palette, PanelsTopLeft, Zap,
+  AppWindow, Braces, CodeXml, Boxes, Cpu, FileCode2, Feather, Hexagon, Palette, PanelsTopLeft, Zap, BookOpenText,
 } from '@lucide/vue'
 import { isTauri } from '@tauri-apps/api/core'
 import { pad } from './course'
@@ -21,8 +21,12 @@ import './course-switch.css'
 import './window.css'
 import './navigation.css'
 import './motion.css'
+import './handbook-links.css'
 
 const Classroom = defineAsyncComponent(() => import('./components/Classroom.vue'))
+const Handbook = defineAsyncComponent(() => import('./components/TagHandbook.vue'))
+const hasTags = computed(() => settings.course === 'html' || settings.course === 'vue3')
+const library = shallowRef<typeof import('./handbook')>()
 const route = ref(readRoute())
 const page = computed(() => route.value.split('/')[0] || 'home')
 const selected = computed(() => route.value.split('/')[1])
@@ -42,9 +46,9 @@ const navigation = computed(() => [
 ])
 const windowPage = computed(() => page.value === 'lesson' || page.value === 'practice'
   ? lesson.value.title
-  : navigation.value.find(tab => tab.page === page.value)?.title)
+  : page.value === 'tags' ? '标签手册' : navigation.value.find(tab => tab.page === page.value)?.title)
 const activeTab = computed(() => Math.max(0, navigation.value.findIndex(tab =>
-  tab.page === (page.value === 'lesson' ? 'catalog' : page.value))))
+  tab.page === (['lesson', 'tags'].includes(page.value) ? 'catalog' : page.value))))
 const expanded = ref<number[]>([Number(selected.value) || resume.value.chapter])
 const dialog = ref<HTMLDialogElement>()
 type Modal = 'search' | 'stats' | 'courses' | 'updates'
@@ -52,6 +56,8 @@ const modal = ref<Modal | null>(null)
 const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新' }
 const searchField = ref<HTMLInputElement>()
 const query = ref('')
+const tagHits = computed(() => hasTags.value && query.value.trim() && library.value
+  ? library.value.searchBoth(settings.course, query.value).slice(0, 5) : [])
 const matches = computed(() => {
   const term = query.value.trim().toLowerCase()
   return lessons.value.filter(l => [l.title, l.explanation, l.html?.detail, l.css?.detail, l.script?.detail, l.rust?.detail, l.rust?.explore, l.rust && l.code,
@@ -68,12 +74,21 @@ const chapterCount = (n: number) => chapters.value[n - 1].lessons.filter(isDone)
 async function openModal(type: Modal) {
   modal.value = type
   query.value = ''
+  if (type === 'search' && hasTags.value && !library.value) {
+    void import('./handbook').then(module => library.value = module)
+  }
   await nextTick()
   dialog.value?.showModal()
   if (type === 'search') searchField.value?.focus()
   if (type === 'courses') dialog.value?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true })
 }
-function searchFirst() {
+async function searchFirst() {
+  if (hasTags.value && !library.value) library.value = await import('./handbook')
+  if (tagHits.value.length && library.value) {
+    dialog.value?.close()
+    location.hash = library.value.entryLink(tagHits.value[0])
+    return
+  }
   if (!matches.value.length) return
   dialog.value?.close()
   location.hash = link('lesson/' + matches.value[0].id)
@@ -188,6 +203,7 @@ onUnmounted(() => {
         <div class="section-title">
           <h2>课程章节</h2>
           <span class="course-meta">{{ chapters.length }} 章<span>·</span>{{ lessons.length }} 课时<span class="total-time"><Clock3 />{{ Math.floor(courseDuration / 60) }} 小时 {{ courseDuration % 60 }} 分钟</span></span>
+          <a v-if="hasTags" class="tag-launch" :href="link('tags')"><BookOpenText />标签手册</a>
           <div class="view-buttons">
             <button title="网格视图" :aria-pressed="!settings.list" @click="settings.list = false"><LayoutGrid /></button>
             <button title="列表视图" :aria-pressed="settings.list" @click="settings.list = true"><List /></button>
@@ -205,6 +221,10 @@ onUnmounted(() => {
             {{ expanded.length === chapters.length ? '全部收起' : '全部展开' }}<ChevronDown :class="{ turn: expanded.length === chapters.length }" />
           </button>
         </div>
+        <a v-if="hasTags" class="tag-catalog panel" :href="link('tags')">
+          <BookOpenText /><strong>{{ course.title }} 标签手册</strong>
+          <span>查用法、看示例、动手改代码</span><ChevronRight />
+        </a>
         <section v-for="c in chapters" :id="'chapter-' + c.number" :key="c.number" class="chapter-panel panel" :class="'tone-' + c.number">
           <button class="accordion" :aria-expanded="expanded.includes(c.number)" @click="toggleChapter(c.number)">
             <span class="art"></span>
@@ -233,6 +253,7 @@ onUnmounted(() => {
         </div>
       </section>
 
+      <Handbook v-else-if="page === 'tags' && hasTags" :key="settings.course" :selected="selected" />
       <Suspense v-else>
         <Classroom :key="settings.course + lesson.id + page" :lesson="lesson" :practice="page === 'practice'" />
         <template #fallback><div class="empty">正在准备编辑器…</div></template>
@@ -262,8 +283,14 @@ onUnmounted(() => {
         <button class="icon-button" title="关闭" @click="dialog?.close()"><X /></button>
       </div>
       <div class="results">
+        <div v-if="tagHits.length && library" class="tag-hits">
+          <a v-for="entry in tagHits" :key="entry.id" :href="library.entryLink(entry)" @click="dialog?.close()">
+            <code>{{ entry.label }}</code><span>{{ entry.title }}</span>
+            <small>{{ entry.lang === 'html' ? 'HTML' : 'Vue 3' }}</small>
+          </a>
+        </div>
         <LessonList v-if="matches.length" :items="matches" @select="dialog?.close()" />
-        <p v-else class="empty">没有匹配的课时，换个关键词试试。</p>
+        <p v-else-if="!tagHits.length" class="empty">没有匹配的课时，换个关键词试试。</p>
       </div>
     </div>
     <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" />

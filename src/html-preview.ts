@@ -41,7 +41,7 @@ function tone() {
 
 const media = { 'moma.png': avatar, 'sun.svg': landscape(false), 'moon.svg': landscape(true), 'tone.wav': tone() }
 
-export function renderHtml(source: string, task: NonNullable<Lesson['html']>, dark: boolean) {
+export function renderHtml(source: string, task: Pick<NonNullable<Lesson['html']>, 'selector' | 'text'>, dark: boolean) {
   const nonce = crypto.randomUUID()
   const check = JSON.stringify([task.selector, task.text]).replace(/</g, '\\u003c')
   const setup = `
@@ -82,6 +82,9 @@ export function renderHtml(source: string, task: NonNullable<Lesson['html']>, da
             if (Object.hasOwn(assets, name)) el.setAttribute(attr, assets[name]);
           }
         }
+        for (const el of document.querySelectorAll('audio,video')) {
+          if (el.querySelector('source[src^="data:"]')) el.load();
+        }
       });
       document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
@@ -97,7 +100,10 @@ export function renderHtml(source: string, task: NonNullable<Lesson['html']>, da
       document.addEventListener('submit', event => {
         event.preventDefault();
         const form = event.target;
-        const fields = Array.from(new FormData(form, event.submitter), ([k,v]) => k + '=' + v);
+        const privateFields = new Set(Array.from(form.elements)
+          .filter(field => field.type === 'password').map(field => field.name));
+        const fields = Array.from(new FormData(form, event.submitter), ([k,v]) =>
+          k + '=' + (privateFields.has(k) ? '••••••' : v));
         let result = form.querySelector('output[data-demo]');
         if (!result) {
           result = document.createElement('output');

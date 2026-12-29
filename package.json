@@ -1,11 +1,12 @@
 {
   "name": "momacode",
   "private": true,
-  "version": "0.6.3",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "test:handbook": "node scripts/check-handbook.mjs",
     "test:rust": "node scripts/check-rust.mjs",
     "test:native": "node scripts/check-native.mjs",
     "test:qt": "node scripts/check-qt.mjs",

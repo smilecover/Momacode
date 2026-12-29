@@ -16,6 +16,16 @@
 
 点击「开始学习」打开第一课。每节包含讲解、代码练习和一道自测题。答对自测题后，该节会标记为已完成。按 `Ctrl+K` 搜索课时，点击小墨的头像查看进度。
 
+### HTML 与 Vue 3 标签手册
+
+从两门课的首页、目录或练习页打开「标签手册」，或点课堂里的「本课标签」直接跳到对应说明。手册支持分类浏览、标签名和中文用途搜索。按 `Ctrl+K` 也可以跨这两门课查找，如 `<input>`、`@click` 或「具名插槽」。
+
+- HTML 有 145 项，覆盖 [HTML 标准的元素索引](https://html.spec.whatwg.org/multipage/indices.html#elements-3) 中的元素名称及 SVG、MathML 入口。另列出 22 种输入类型、全局属性、键盘焦点、旧写法迁移和自定义元素等。
+- Vue 3 有 47 项，涵盖[单文件组件](https://cn.vuejs.org/api/sfc-spec.html)、[特殊元素](https://cn.vuejs.org/api/built-in-special-elements.html)、[内置组件](https://cn.vuejs.org/api/built-in-components.html)、[内置指令](https://cn.vuejs.org/api/built-in-directives.html)、特殊属性、组件通信和表单绑定。RouterLink 和 RouterView 单独标明为 [Vue Router 扩展](https://router.vuejs.org/zh/guide/)。
+- 174 个示例可以直接编辑、运行和重置。草稿按条目独立保存，手册不占课时进度。其余 18 项提供可复制的代码和运行条件，涉及外部文件、独立脚本、构建工具或额外依赖。
+
+运行 `pnpm run test:handbook` 可检查条目覆盖范围、搜索、课时标签关联和 Vue 示例编译。工作流在打包 Web 版前也会执行。
+
 ### HTML · 6 章 36 节
 
 从文档、语义标签和媒体开始，学习表格、无障碍、表单与校验，最后完成海风读书会活动报名页。编辑 `index.html` 可预览整页或 HTML 片段。每节的「参考答案」可以用来对照代码，打开答案不会覆盖草稿。「结构已匹配」表示指定的练习条件已满足，不代表整份文档通过了语法检查。

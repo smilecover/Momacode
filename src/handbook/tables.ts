@@ -1,0 +1,41 @@
+import { group } from './entry'
+
+const table = group('html', '数据表格')
+const schedule = '<table>\n  <caption>周末场次</caption>\n  <thead>\n    <tr><th scope="col">日期</th><th scope="col">人数</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope="row">周六</th><td>12</td></tr>\n    <tr><th scope="row">周日</th><td>8</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><th scope="row">合计</th><td>20</td></tr>\n  </tfoot>\n</table>'
+const columns = '<table>\n  <caption>借阅记录</caption>\n  <colgroup>\n    <col style="background:#10ae8a25">\n    <col span="2" style="width:5em">\n  </colgroup>\n  <tr><th>读者</th><th>借书</th><th>还书</th></tr>\n  <tr><td>小墨</td><td>5</td><td>2</td></tr>\n</table>'
+export const tables = [
+  table('table', '有行列关系的数据', '当一个数据需要同时对照行名和列名才能解释时，用表格展示。标题、列定义、表头、数据和表尾各有位置。',
+    '先写可选 caption，再写 colgroup、thead。｜用 tbody 包住数据行，tfoot 放在最后。｜行内用 th 或 td 表达单元格。', schedule,
+    '不要用表格排整页布局。页面布局使用 Grid 或 Flex，数据表格才依赖表头关系。', '添加周五场次并手动更新合计，检查各行的列数。'),
+  table('caption', '表格名称', '用一句简洁的话说明这张表展示什么、数据单位和统计范围，方便读者在多张表之间查找。',
+    '直接写在 table 起始标签之后，最多一个。｜可以通过 caption-side 设置标题的视觉位置。',
+    '<table>\n  <caption style="caption-side:bottom">五月借阅量（册）</caption>\n  <tr><th scope="col">分馆</th><th scope="col">借阅量</th></tr>\n  <tr><td>北馆</td><td>36</td></tr>\n</table>',
+    '把介绍写进横跨多列的 td 无法替代表格的正式名称。', '去掉 caption-side，观察视觉顺序改变时源码是否需要移动。'),
+  table('colgroup', '声明列组', '把相邻列组成一个逻辑分组，可以让一组列共用背景或宽度，也可为分组表头提供列边界。',
+    '在 caption 后、表头或数据行之前声明。｜可直接用 span 表示组宽，也可在里面逐列放 col，二者择一。', columns,
+    '表格单元格属于 tr，不能把 colgroup 当作包含 td 的普通父容器。', '将第一列和后两列拆成两个 colgroup，给后者设置不同的背景。'),
+  table('col', '一列的显示规则', '在 colgroup 内为对应列提供共同设置。按顺序从表格第一列开始分配。',
+    '空元素。span="2" 表示连续两列。｜可设置背景、宽度等有限的列属性。｜需要文字对齐时把 text-align 写在单元格上。', columns,
+    '单元格自己的不透明背景会挡住列背景，调试时先检查 td 的样式。', '把后两列的宽度改为 7em，在窄屏比较效果。'),
+  table('thead', '表头行组', '把描述各列含义的一行或多行集中起来。长表格在某些打印环境中会重复该区域。',
+    '一个 table 最多一个 thead，放在列定义之后和 tbody 之前。｜内部写 tr，标题格应显式使用 th。', schedule,
+    '单纯将 td 放入 thead 不能替代 th 与数据的对应关系。', '给表头加入计量单位，并保持表头与正文对齐。'),
+  table('tbody', '数据行组', '把同类记录归在一起。可以有多个连续的 tbody，例如上下午两个场次分别组织。',
+    '每个 tbody 包含若干 tr。｜可以给不同组添加 class 或数据标记。｜写明行组能让 DOM 查询更稳定。',
+    '<table>\n  <thead><tr><th>场次</th><th>人数</th></tr></thead>\n  <tbody><tr><td>上午</td><td>8</td></tr></tbody>\n  <tbody><tr><td>下午</td><td>9</td></tr></tbody>\n</table>',
+    '浏览器解析直接写在 table 下的 tr 时可能自动补出 tbody，使 table > tr 选择器失效。', '给下午的行组加背景，观察表头是否保持不变。'),
+  table('tfoot', '汇总与表尾', '放总数、平均数或需要和各列对齐的汇总信息，与普通记录分开。',
+    '在正文行组之后，最多一个。｜内部仍按 tr 和单元格组织。｜可用 th scope="row" 标明合计的含义。', schedule,
+    'tfoot 只表达汇总区域，不会自动求和。用脚本改变记录后要同步重算。', '把周六人数改成 15，观察合计是否变化，并手动修正。'),
+  table('tr', '一行记录', '把属于同一条记录的所有单元格放在一行。读者沿水平方向对照同一对象的多个字段。',
+    '通常放入 thead、tbody 或 tfoot。｜直接子内容用 th、td。｜跨行单元格已占用的位置无需再填空格。',
+    '<table>\n  <tbody>\n    <tr><th rowspan="2" scope="rowgroup">上午</th><td>签到</td></tr>\n    <tr><td>分享</td></tr>\n  </tbody>\n</table>',
+    '给第二行再加一个空 td 会意外多出一列。', '增加第三项“讨论”，相应修改第一格的 rowspan。'),
+  table('th', '描述行列的表头格', '解释相关数据格所代表的含义。表头可以出现在列顶，也可作为每行开头的标签。',
+    'scope="col" 描述列，scope="row" 描述行。｜分组可用 colgroup、rowgroup。｜复杂多层表头用唯一 id 配合数据格的 headers。', schedule,
+    '把 td 加粗只能改变视觉。双向表头尤其需要清楚标明作用方向。', '找出数值 12 的行、列表头，说出它表示哪一天的什么量。'),
+  table('td', '数据单元格', '承载一条记录中的具体数据。可以放纯文本、链接或其他适合该字段的内容。',
+    'colspan 横向合并，rowspan 纵向合并。｜headers 列出关联 th 的 id，用空格分隔。｜先计算已有跨行格占用的位置。',
+    '<table>\n  <tr><th id="date">日期</th><th id="topic">主题</th></tr>\n  <tr><td headers="date">周六</td><td headers="topic">阅读</td></tr>\n  <tr><td colspan="2">周日闭馆</td></tr>\n</table>',
+    '合并后不要再写被覆盖的位置，否则表格会出现多余列。', '把周日改成正常开放的一天，将合并格拆成日期与主题两格。'),
+]

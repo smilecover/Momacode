@@ -1,0 +1,31 @@
+.tag-launch, .tag-catalog, .lesson-tags > a, .lesson-tags span, .lesson-tags div, .tag-hits a { display: flex; align-items: center; }
+.tag-launch { gap: 7px; margin-left: auto; min-height: 36px; padding: 0 13px; border-radius: 11px; white-space: nowrap; font-size: 14px; font-weight: 650; background: var(--tint); color: var(--accent); }
+.tag-launch + .view-buttons { margin-left: 0; }
+.tag-launch svg, .lesson-tags svg { width: 17px; height: 17px; }
+.tag-catalog { padding: 15px 20px; margin-bottom: 16px; gap: 12px; color: var(--accent); }
+.tag-catalog span { color: var(--sub); font-size: 13px; }
+.tag-catalog svg:last-child { margin-left: auto; }
+.tag-catalog:hover, .tag-launch:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.lesson-tags { margin: 17px 0 20px; font-size: 13px; }
+.lesson-tags > a { color: var(--text); font-weight: 600; gap: 7px; }
+.lesson-tags span { margin-left: auto; color: var(--accent); font-weight: 500; font-size: 12px; }
+.lesson-tags div { margin-top: 9px; gap: 6px; flex-wrap: wrap; }
+.lesson-tags div > *, .tag-hits code { background: var(--soft); padding: 6px 8px; border-radius: 7px; font: 600 12px/1.3 "Cascadia Mono", Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+.lesson-tags div > :hover, .tag-hits a:hover code, .tag-hits a:focus code { background: var(--tint); color: var(--accent); }
+.tag-hits { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.tag-hits a { padding: 8px; gap: 10px; font-size: 14px; border-radius: 10px; }
+.tag-hits a:hover { background: var(--soft); }
+.tag-hits small { margin-left: auto; color: var(--sub); white-space: nowrap; }
+.practice-tags { white-space: nowrap; color: var(--accent); }
+@media (max-width: 680px) {
+  .section-title:has(.tag-launch) .course-meta, .tag-catalog span, .practice:has(.practice-tags) .class-nav .slash { display: none; }
+  .section-title:has(.tag-launch) { gap: 7px; }
+  .tag-launch { padding-inline: 9px; font-size: 13px; gap: 4px; }
+  .practice:has(.practice-tags) .back-link { font-size: 0; gap: 0; }
+  .tag-catalog { padding: 13px 15px; font-size: 14px; }
+}
+@media (max-width: 380px) {
+  .tag-launch svg, .tag-hits small { display: none; }
+  .tag-launch { padding-inline: 7px; }
+  .practice:has(.practice-tags) .class-nav { gap: 5px; }
+}

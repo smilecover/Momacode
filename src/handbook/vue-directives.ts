@@ -1,0 +1,92 @@
+import { group } from './entry'
+import { demo } from './vue-components'
+
+const d = group('vue3', '内置指令')
+const binding = group('vue3', '绑定与事件')
+const form = group('vue3', '表单绑定')
+const ref = 'import { ref } from "vue"\n'
+const on = ref + 'const active = ref(true)'
+const count = ref + 'const count = ref(0)'
+const show = demo(on, '<button @click="active = !active">显示 / 隐藏</button>\n<p v-if="active">条件创建 <input placeholder="输入 A"></p>\n<p v-show="active">切换样式 <input placeholder="输入 B"></p>')
+const level = demo(ref + 'const score = ref(72)',
+  '<input type="range" v-model.number="score" aria-label="分数">\n<b>{{ score }}</b>\n<p v-if="score >= 90">优秀</p>\n<p v-else-if="score >= 60">通过</p>\n<p v-else>继续练习</p>')
+const subtitle = 'const title = "<b>本周书单</b>"'
+const types = 'import { ref, defineComponent } from "vue"\n'
+const words = ref + 'const name = ref("小墨")'
+
+export const directives = [
+  d('v-text', '覆盖元素内的文字', '把表达式的值写入原生元素的 textContent。适合整个元素只展示一个值的场合，标记字符串会按普通文字显示。',
+    '写 v-text="表达式"，不接参数。｜值改变时整段文字更新。｜要保留前后固定文字或同级子元素，改用双花括号插值。', demo(subtitle, '<p v-text="title"></p>\n<p>今日推荐 · {{ title }}</p>'),
+    'v-text 会接管元素内容，不能再依赖内部其他子节点。标签形状的字符串不会自动变成粗体。', '把 title 换成普通书名，观察哪一行依然保留固定前缀。'),
+  d('v-html', '渲染可信的 HTML 片段', '把表达式结果作为 innerHTML 写入元素。适合确实需要富文本、且来源与处理过程可控的静态内容。',
+    '绑定整段 HTML 字符串，容器内不要另写模板子节点。｜插入的 HTML 不会再次经过 Vue 模板编译。｜组件的 scoped 样式不会自动给这段内容增加作用域标识。',
+    demo(subtitle, '<p v-text="title"></p>\n<p v-html="title"></p>'),
+    '不要把用户输入或未经可靠净化的富文本直接交给 v-html。普通评论用插值显示。', '加入一对可信的 em 标签，对比两种输出怎样处理标记。'),
+  d('v-show', '频繁切换可见性', '根据表达式真假改变元素的 display。节点通常会在初次渲染时创建，隐藏期间仍留在 DOM，适合频繁展开的工具区。',
+    '写在真实元素或合适的单根组件上。｜不能与 v-else 组成分支，也不支持没有实体节点的 template。｜隐藏可以保留元素本地状态，仍需考虑初次创建成本。', show,
+    '隐藏不等于卸载，组件订阅或计时任务可能继续运行。', '在两框分别输入文字，隐藏再显示。哪一个未绑定数据的输入框仍保留内容？'),
+  d('v-if', '按需创建和销毁', '条件为真时创建子树，变为假时移除它。初始条件为假时不会创建内部组件，适合低频切换或成本较高的内容。',
+    '可以写在原生元素、组件或 template 分组上。｜后面可以紧跟 v-else-if 和 v-else。｜子组件卸载后重新进入会新建实例。', show,
+    '在同一节点同时写 v-if 与 v-for 时，v-if 优先，无法直接读取循环别名。先用 computed 过滤或另加分组。', '给第一框补上 v-model 并把状态放在父级，观察再次创建后能否恢复文字。'),
+  d('v-else-if', '增加中间条件', '在同一组条件渲染中继续判断。Vue 按书写顺序选择第一个成立的分支，后面的分支不会同时显示。',
+    '紧邻前一个 v-if 或 v-else-if。｜可以重复出现，每条都需要条件表达式。｜有包含关系的范围应先判断较窄的情况。', level,
+    '如果先写 score >= 60，再判断 score >= 90，高分也会进入第一个分支。', '拖到 59、60、89、90，分别判断边界归属。再加一个满分档。'),
+  d('v-else', '分支的最终后备', '当同一组前面的条件都不成立时展示后备内容，适合空状态、未登录提示或最终分类。',
+    '不填写表达式。｜紧跟 v-if 或 v-else-if，不能在中间插入另一个可见兄弟元素。｜多个节点一起显示可使用 template v-else。', level,
+    '给 v-else 写条件不会增加一个判断。需要条件时改用 v-else-if。', '把最后一项换成包含两段文字的 template v-else，再将分数调至 40。'),
+  d('v-for', '循环渲染数组、对象和范围', '把一份模板按数据项重复生成。数组变化时 Vue 会对比旧节点和新节点，并按 key 识别各项。',
+    '数组写 (item, index) in items。对象可用 (value, key, index) in object。数字范围从 1 开始。｜为会重排的项提供稳定且唯一的 :key。｜一项需要多个节点时，用 <template v-for>，并把 key 放在这个 template 上。',
+    demo(ref + 'const books = ref([{id: 8, title:"潮汐"}, {id: 3, title:"春日"}])', '<button @click="books.reverse()">倒序</button>\n<ol>\n  <li v-for="(book, index) in books" :key="book.id">\n    {{ book.title }} · 下标 {{ index }} · 编号 {{ book.id }}\n  </li>\n</ol>'),
+    'index 随排序改变，不能作为动态列表项的长期身份。用计算属性过滤后再遍历更清楚。', '点击倒序，找出发生变化的下标和保持稳定的编号。'),
+  d('v-on', '监听事件与修饰符', '把事件交给方法或内联表达式处理。原生元素会提供 DOM 事件，子组件可以传出自定义参数。',
+    'v-on:click 简写为 @click。方法引用自动接收事件，内联表达式可用 $event。｜.stop 阻止传播，.prevent 阻止默认动作，.once 只监听一次。｜.enter 等按键修饰符过滤按键。修饰符按书写顺序执行。', demo(count, '<form @submit.prevent="count++">\n  <input aria-label="书名" @keyup.esc="$event.target.value = \'\'">\n  <button>确认</button>\n</form>\n<p>确认了 {{ count }} 次</p>'),
+    '不要把 .passive 与 .prevent 组合。被动监听承诺不会取消默认行为。', '在输入框按回车提交，再按 Esc 清空。给 submit 加上 .once 后连续提交。'),
+  d('v-bind', '绑定属性和组件参数', '把标签属性与响应式表达式连接。适用于动态 URL、布尔属性、样式、组件参数和对象批量绑定。',
+    'v-bind:disabled 简写为 :disabled。｜v-bind="attrs" 会展开对象的键值，:[name] 可以绑定动态属性名。｜.prop 强制写 DOM 属性，.attr 强制写 HTML 特性。Vue 3.4 起支持同名简写 :id。', demo(on, '<button @click="active = !active">切换权限</button>\n<button :disabled="!active" :title="active ? \'可借\' : \'不可借\'">借书</button>'),
+    'disabled="false" 是存在的布尔属性。要传入假值，应写 :disabled="false"。', '将 !active 改为 active，比较按钮此时的可用状态与 title。'),
+  d('v-model', '在表单与状态间同步', '让输入控件反映响应式状态，并在用户编辑时写回状态。Vue 会根据控件类型选择合适的值和事件。',
+    '文本通常对应 value 和 input，复选与单选使用 checked 和 change。｜.trim 去除首尾空白，.lazy 改在 change 时同步，.number 尝试转为数字。｜自定义组件默认使用 modelValue 与 update:modelValue。',
+    demo(words, '<label>昵称 <input v-model.trim="name"></label>\n<p>“{{ name }}” · {{ name.length }} 个码元</p>\n<button @click="name = \'小墨\'">恢复</button>'),
+    '初始化以 JavaScript 状态为准，静态 value、checked、selected 不能取代初始状态。文件框要监听 change 读取 files。', '将 .trim 改成 .lazy，输入内容后分别观察输入中和失焦后的变化。'),
+  d('v-slot', '命名插槽与作用域参数', '父组件向子组件指定的出口传一段模板。子组件可以把内部数据作为插槽参数交给父组件决定如何展示。',
+    'v-slot:row 简写成 #row，默认插槽名为 default。｜多插槽一般写在子组件内的 template 上。｜#row="{ book }" 从插槽参数中解构 book。', demo(types + 'const Shelf = defineComponent({\n  setup: () => ({ book: ref("山海") }),\n  template: \'<slot name="row" :book="book" />\'\n})', '<Shelf>\n  <template #row="{ book }">\n    <b>推荐《{{ book }}》</b>\n  </template>\n</Shelf>'),
+    '作用域参数只在对应的插槽模板中可用。一个带参数的默认插槽和其他具名插槽并用时显式写 #default。', '将 book 解构重命名为 title，并只在父组件里改变书名的展示方式。'),
+  d('v-pre', '保留原始模板字符', '指示编译器跳过当前元素及其后代里的 Vue 表达式解析。适合写教程，原样展示双花括号。',
+    '不接收表达式。｜内部插值和指令不会绑定 Vue 状态。｜浏览器仍会解析正常的 HTML 标记。', demo(words, '<p v-pre>{{ name }}</p>\n<p>{{ name }}</p>'),
+    'v-pre 不能把 HTML 当作普通字符串转义。显示标签本身还需用字符引用。', '移除第一行的 v-pre，比较两个段落，再把它加在共同父级上。'),
+  d('v-once', '仅渲染首次内容', '缓存当前节点和子树的首次渲染结果。适合明确不会随状态改变的初始快照。',
+    '不接收表达式。｜节点更新时会复用首次渲染结果。｜销毁整个组件后再创建会重新产生快照。', demo(count, '<p v-once>初始值 {{ count }}</p>\n<p>当前值 {{ count }}</p>\n<button @click="count++">增加</button>'),
+    '它不会把响应式数据变成只读，也不会让事件只触发一次。一次性点击应使用 @click.once。', '连续点击三次，再把 v-once 从第一行移动到第二行。'),
+  d('v-memo', '按依赖跳过子树更新', '当依赖数组中的值都与上次相同时，Vue 可跳过该子树的创建与更新。适合经过测量确有瓶颈的大列表。',
+    '绑定长度固定的依赖数组。｜与 v-for 同用时写在同一个元素上。｜空数组效果类似 v-once。', demo(ref + 'const active = ref(1)\nconst tick = ref(0)', '<button @click="tick++">轮次 {{ tick }}</button>\n<div v-for="n in 3" :key="n" v-memo="[active === n]">\n  <button @click="active = n">{{ n }} · {{ active === n ? "已选" : "选择" }} · 快照 {{ tick }}</button>\n</div>'),
+    '示例故意漏掉 tick，让你看到过期的快照。真实代码要包含会影响该子树的全部必要依赖。', '先增加轮次，再切换选中项。把 tick 补进依赖数组，确认轮次始终同步。'),
+  d('v-cloak', '挂载前隐藏未编译模板', '在直接把 Vue 挂到现有 HTML 的项目中，配合 CSS 暂时隐藏尚未处理的插值文本，挂载完成后 Vue 会移除该指令。',
+    '不接收表达式。｜先声明 [v-cloak] 的隐藏规则，再为容器加 v-cloak。｜预编译单文件组件通常不需要它。',
+    '<style>[v-cloak] { display: none; }</style>\n<div id="app" v-cloak>{{ message }}</div>\n<script type="module">\n  import { createApp } from "./vue.esm-browser.js"\n  createApp({ data: () => ({ message: "欢迎" }) }).mount("#app")\n</script>',
+    '若脚本加载失败，隐藏区域可能一直不出现。关键内容和无脚本后备应另行考虑。', '在本地站点延迟挂载，对照有无隐藏规则时是否先看到双花括号。', '这是直接挂载到 HTML 的示例。将 Vue 浏览器构建放到示例文件旁，用本地 HTTP 服务访问。'),
+  binding('interpolation', '文本插值与表达式', '双花括号把 JavaScript 表达式的结果作为文字插入页面。响应式依赖变化时对应文本会自动更新。',
+    '每对花括号中写一个表达式。｜可用三元表达式或方法调用，复杂推导推荐 computed。｜HTML 属性中使用 v-bind。', demo(words, '<input v-model="name" aria-label="昵称">\n<p>{{ name || "访客" }}，欢迎回来。</p>'),
+    '不要在模板求值时发请求或修改状态。模板表达式可能被重复执行。', '清空输入框，查看空字符串如何触发默认称呼。'),
+  binding(':class', '动态类名', '让界面状态决定 CSS 类。静态 class 与绑定类名可以共存，适合选中、高亮和错误显示。',
+    '对象语法用键表示类名，值决定是否启用。｜数组语法可混用类名、对象或条件表达式。', demo(on, '<button class="book" :class="{ picked: active }" :aria-pressed="active" @click="active = !active">\n  {{ active ? "已收藏" : "收藏" }}\n</button>', '.book { border: 3px solid transparent; }\n.picked { border-color: #fdbe57; }'),
+    '带短横线的对象键要加引号。颜色之外也应通过文字或可访问状态表示选择结果。', '再加一个控制字号的类，验证它与 picked 可以同时生效。'),
+  binding(':style', '动态内联样式', '用表达式向 DOM 传样式对象，适合进度宽度、字号或位置等连续变化的数值。',
+    '对象可用驼峰键 fontSize，也可给带短横线的 CSS 属性名加引号。｜支持数组合并，靠后的同名属性通常覆盖前面的值。', demo(ref + 'const size = ref(20)', '<input type="range" min="14" max="40" v-model.number="size" aria-label="字号">\n<p :style="{ fontSize: size + \'px\' }">预览 · {{ size }} px</p>'),
+    '长度属性一般要带单位。若只在几个固定样式之间切换，类名更容易维护。', '加入动态的 lineHeight，比较无单位行高与像素字号。'),
+  binding('v-on modifiers', '键盘、鼠标与修饰顺序', '通过修饰符缩小监听范围，让模板直接说明哪些操作会触发处理器。',
+    '@keydown.ctrl.enter 监听组合键，.exact 限制其他系统修饰键。｜.self 仅处理事件目标就是自身的情况。｜.capture 选择捕获阶段，.once 只处理一次。',
+    demo(count, '<div @click.self="count++" style="padding:20px;background:#148c8522">\n  点空白区计数 · {{ count }}\n  <button @click.once="count += 10">只加一次 10</button>\n</div>'),
+    '修饰符会按顺序处理，.prevent.self 和 .self.prevent 对来自子节点的默认动作影响不同。', '分别点空白区和按钮两次，去掉 .self 后再试，区分事件冒泡与一次性监听。'),
+  form('v-model checkbox', '复选框与数组', '同组复选框绑定同一个数组时，每个被选中的 value 都会加入数组。单个开关也可用布尔值。',
+    '数组初始值控制默认选项。｜:value 可以传数字等非字符串值。｜单项可用 true-value 与 false-value 定义写入状态。', demo(ref + 'const picks = ref(["海洋"])', '<label v-for="item in [\'海洋\', \'山林\']" :key="item">\n  <input type="checkbox" v-model="picks" :value="item">{{ item }}\n</label>\n<p>已选 {{ picks.join("、") || "无" }}</p>'),
+    '没有给不同选项设置可区分的 value 时，数组无法准确表达用户的选择。', '增加第三项“星空”，再将初始数组改为空。'),
+  form('v-model radio', '单选框与值的类型', '多个单选框共享一份状态。状态与某项的绑定值匹配时，该项被选中。',
+    '为一组单选设置同一 name。｜:value="1" 传数字，value="1" 传字符串。', demo(ref + 'const day = ref(1)', '<label><input type="radio" name="day" v-model="day" :value="1">周六</label>\n<label><input type="radio" name="day" v-model="day" :value="2">周日</label>\n<p>值 {{ day }} · 类型 {{ typeof day }}</p>'),
+    '显示的标签文字不会自动成为 Vue 绑定值。注意表单发送的字符串与组件内类型的差异。', '删掉第二个 value 前的冒号，来回切换并观察 typeof。'),
+  form('v-model select', '选择器与选项', '在 select 上绑定状态，在每个 option 上绑定选项值。动态列表可同时使用 v-for。',
+    '单选通常绑定标量，multiple 多选可绑定数组或 Set。｜初始值没有对应选项时，建议提供禁用的空选项作为提示。', demo(ref + 'const city = ref("")\nconst cities = ["杭州", "上海", "成都"]', '<select aria-label="城市" v-model="city">\n  <option disabled value="">选择城市</option>\n  <option v-for="c in cities" :key="c" :value="c">{{ c }}</option>\n</select>\n<p>目的地 {{ city }}</p>'),
+    '用 v-model 时不要再给 option 静态设置 selected 作为状态来源。', '把初始值改成“成都”，确认首次打开时的选中项。'),
+  form('v-model textarea', '多行笔记与输入时机', '双向绑定 textarea 的当前值，适合多行编辑与即时字数反馈。',
+    '初始文本由绑定变量决定。｜.lazy 延迟到 change 时更新。｜中文输入法组合输入期间通常等待确认后才更新状态。', demo(ref + 'const note = ref("第一行")', '<textarea v-model="note" rows="3" aria-label="笔记"></textarea>\n<pre>{{ note }}</pre>\n<p>码元数 {{ note.length }}</p>'),
+    '不要把插值放进 textarea 起止标签之间设置初始值。字符串 length 也不一定等于用户看到的字符数。', '输入第二行和一个表情符号，比较显示行数和码元数。'),
+]
