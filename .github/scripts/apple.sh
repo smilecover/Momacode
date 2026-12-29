@@ -9,7 +9,7 @@ if [[ $BUILD_ID == macOS-universal ]]; then
   root=src-tauri/target/universal-apple-darwin/release/bundle
   app=$(find "$root/macos" -maxdepth 1 -name '*.app' -print -quit)
   test -d "$app"
-  lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/momacode"
+  lipo "$app/Contents/MacOS/momacode" -verify_arch arm64 x86_64
   codesign --verify --deep --strict "$app"
   cp "$root"/dmg/*.dmg "$prefix.dmg"
   hdiutil verify "$prefix.dmg"
@@ -32,6 +32,6 @@ else
   app=$(find src-tauri/gen/apple -name '*.app' -not -path '*Intermediates*' -not -path '*.xcarchive/*' -print -quit)
   test -d "$app"
   exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
-  lipo -verify_arch "${BUILD_ID##*-}" "$app/$exe"
+  lipo "$app/$exe" -verify_arch "${BUILD_ID##*-}"
   ditto -c -k --keepParent "$app" "$prefix.app.zip"
 fi

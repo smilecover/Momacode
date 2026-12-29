@@ -2,7 +2,7 @@
 
 使用 Tauri、Vue 和 TypeScript 开发的编程语言学习软件。可以在顶部切换 HTML、CSS、TS / JS、C、C++、Qt、Rust、Tauri、Dart、Flutter 和 Vue 3。十一门课的收藏、进度、课时草稿分开保存，主题和视图设置共用。
 
-[下载 Windows 和 Android 版](https://github.com/smilecover/Momacode/releases/latest) · [构建记录](https://github.com/smilecover/Momacode/actions/workflows/installers.yml)
+[下载最新版本](https://github.com/smilecover/Momacode/releases/latest) · [选择平台与安装包](#平台与安装包) · [构建记录](https://github.com/smilecover/Momacode/actions/workflows/installers.yml)
 
 ![桌面端学习首页](./docs/previews/desktop.png)
 
@@ -149,22 +149,41 @@ mid 3 25
 - `pnpm tauri dev` 启动桌面开发环境
 - `pnpm tauri build` 构建桌面应用
 
-## Windows 和 Android 打包
+## 平台与安装包
 
-从 [GitHub Releases](https://github.com/smilecover/Momacode/releases/latest) 下载 Windows x64 安装程序或 Android 通用 APK。每个版本附有 `SHA256SUMS.txt`。
+从 [GitHub Releases](https://github.com/smilecover/Momacode/releases/latest) 下载。每个正式版和预发布版都附有 `SHA256SUMS.txt`。安装前可用 PowerShell 的 `Get-FileHash`、Linux 的 `sha256sum` 或 macOS 的 `shasum -a 256` 核对文件。
+
+| 平台 | 处理器与文件格式 | 使用说明 |
+| --- | --- | --- |
+| Windows | x64、x86、ARM64，提供 Setup.exe 和便携 ZIP。x64、x86 另有 MSI | 普通电脑选 x64 Setup.exe。便携版需要 WebView2 运行时。安装包未进行代码签名。 |
+| Android | 四架构通用 APK，另有 arm64-v8a、armeabi-v7a、x86、x86_64 独立 APK 和通用 AAB | 不确定架构时选 universal.apk。AAB 用于分发。 |
+| macOS | 同时含 Apple 芯片、Intel 代码的通用 DMG 和 APP 压缩包 | 采用临时签名，未经过 Apple 公证。 |
+| Linux | x64、ARM64 各提供 DEB、RPM、AppImage | 选择适合当前发行版的格式。AppImage 需赋予执行权限。 |
+| iOS | ARM64 真机 IPA、ARM64 和 x86_64 模拟器 APP 压缩包 | 供开发测试。真机包需要开发者签名和描述文件才能安装。 |
+| Web | 静态站点 ZIP | 将内容部署到网站根目录后用浏览器打开。 |
 
 Windows 版采用无边框窗口。拖动顶部的课程名称或标题栏空白处可以移动窗口，双击切换最大化与还原，拖动边缘调整大小。圆角和阴影随 Windows 版本与系统设置变化。手机上点击顶部课程名可切换课程并查看各门课的进度，底部导航可切换首页、目录、练习和收藏。界面动画遵循系统的减少动态效果设置。
 
 **安卓升级提醒**　从 0.6.0 起，GitHub 构建使用 Momacode 专用签名，无法覆盖使用本机调试证书的旧测试版。卸载会清除本机学习记录、收藏和草稿。请先保存需要的内容。后续版本沿用同一专用签名。
 
-两端共用十一门课程，进度、草稿和收藏保存在各自设备。安卓端可以编辑 C、C++ 和 Rust、检查语法、查看用例和完成自测。这三门课的本机编译与测试仅在桌面端启用。
+各平台共用十一门课程，进度、草稿和收藏保存在各自设备。移动端和浏览器可编辑 C、C++ 和 Rust、检查语法、查看用例和完成自测。这三门课的本机编译与测试仅在桌面端启用。
 
 ### GitHub 自动构建
 
-[安装包工作流](./.github/workflows/installers.yml) 在推送到 `main` 或手动运行时，分别构建 Windows x64 NSIS 和 Android 四架构 APK。[Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 中的构建产物保留 14 天。推送与项目版本匹配的 `v主版本.次版本.修订号` 标签会在两端验证通过后创建公开 Release 并附上安装包和校验文件。
+[安装包工作流](./.github/workflows/installers.yml) 会为每个平台分别构建并验证产物。任务互相独立，一个平台失败时其余任务继续运行。
+
+| 触发方式 | 结果 |
+| --- | --- |
+| 推送到 `main` | 自动构建全部平台，产物在 [Actions](https://github.com/smilecover/Momacode/actions/workflows/installers.yml) 保留 14 天 |
+| 手动运行 Run workflow | 可选择全部或任一平台。默认仅构建 |
+| 推送 `vX.Y.Z` 标签 | 核对版本，全部平台通过后发布 GitHub Release |
+| 推送 `vX.Y.Z-alpha.1`、`vX.Y.Z-beta.1`、`vX.Y.Z-rc.1` 等标签 | 发布为预发布版，版本主体须与项目一致。安装文件沿用数值版本，后缀只用于区分 GitHub 发布渠道 |
+| 修复流水线后手动勾选 `publish` | 在 `main` 上选择 `all`，仅当应用与对应正式版标签一致时才补发。已有 Release 不会被覆盖 |
+
+如果只修复了构建脚本，可在补发时填写 `reuse_run`，值为此前 `main` 构建页面地址末尾的运行编号。工作流检查仓库、分支、应用源码和各任务状态，仅复用成功且未过期的产物。Web 包始终重新构建。修改已通过平台的打包逻辑后，请留空该字段以重新构建全部平台。
 
 1. 同步更新 `package.json`、`src-tauri/tauri.conf.json`、`src-tauri/Cargo.toml` 和 `src-tauri/Cargo.lock` 中 Momacode 的版本号，提交要发布的代码。
-2. 在 PowerShell 执行以下命令，将主分支和当前版本标签一起推送。
+2. 在 PowerShell 执行以下命令，推送主分支和当前版本标签。
 
 ```powershell
 $version = (Get-Content -Raw package.json | ConvertFrom-Json).version
@@ -172,7 +191,7 @@ git tag "v$version"
 git push --atomic origin main "v$version"
 ```
 
-安卓签名使用仓库 Actions Secrets 中的 `MOMACODE_ANDROID_KEYSTORE_BASE64` 和 `MOMACODE_ANDROID_PASSWORD`。前者是别名为 `momacode` 的 PKCS12 文件的 Base64 内容，后者是密钥库与私钥共用的密码。工作流核对签名证书指纹、应用 ID、版本及四种架构。仓库不保存密钥库或密码。Windows 安装包会校验架构与 NSIS 完整性，当前未进行代码签名。
+安卓签名使用仓库 Actions Secrets 中的 `MOMACODE_ANDROID_KEYSTORE_BASE64` 和 `MOMACODE_ANDROID_PASSWORD`。前者是别名为 `momacode` 的 PKCS12 文件的 Base64 内容，后者是密钥库与私钥共用的密码。工作流核对签名证书指纹、应用 ID、版本及四种架构。源码不包含密钥库或密码。Windows 安装包会校验架构与 NSIS 完整性。
 
 ### 手动构建
 

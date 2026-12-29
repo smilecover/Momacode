@@ -6,6 +6,37 @@ import re
 import subprocess
 import tomllib
 
+
+def verify_source(commit):
+    # CI-only fixes must not silently change the code behind a release tag.
+    subprocess.run(["git", "diff", "--exit-code", "--quiet", commit, "HEAD",
+                    "--", ".", ":(exclude).github", ":(exclude)docs", ":(exclude)README.md",
+                    ":(exclude)scripts/check-installer.mjs"], check=True)
+
+
+def previous_builds(run_id):
+    """Reuse only successful, unexpired installers built on this repository's main."""
+    if not re.fullmatch(r"[0-9]+", run_id):
+        raise SystemExit("Expected a numeric Actions run ID")
+    repo = os.environ["GITHUB_REPOSITORY"]
+
+    def api(suffix):
+        return json.loads(subprocess.check_output([
+            "gh", "api", f"repos/{repo}/actions/runs/{run_id}{suffix}"
+        ]))
+
+    run = api("")
+    if (run["head_repository"]["full_name"] != repo or run["head_branch"] != "main"
+            or run["event"] not in ("push", "workflow_dispatch")
+            or run["path"] != ".github/workflows/installers.yml"):
+        raise SystemExit("Expected an installer run on this repository's main branch")
+    subprocess.run(["git", "merge-base", "--is-ancestor", run["head_sha"], "HEAD"], check=True)
+    verify_source(run["head_sha"])
+    passed = {j["name"] for j in api("/jobs?per_page=100")["jobs"] if j["conclusion"] == "success"}
+    available = {a["name"] for a in api("/artifacts?per_page=100")["artifacts"] if not a["expired"]}
+    return passed & available
+
+
 targets = [
     ("windows", "Windows-x64", "windows-2025", "x86_64-pc-windows-msvc"),
     ("windows", "Windows-arm64", "windows-2025", "aarch64-pc-windows-msvc"),
@@ -13,10 +44,10 @@ targets = [
     ("android", "Android", "ubuntu-24.04", ""),
     ("linux", "Linux-x64", "ubuntu-24.04", ""),
     ("linux", "Linux-arm64", "ubuntu-24.04-arm", ""),
-    ("macos", "macOS-universal", "macos-15", ""),
-    ("ios", "iOS-device-unsigned", "macos-15", "aarch64"),
-    ("ios", "iOS-simulator-arm64", "macos-15", "aarch64-sim"),
-    ("ios", "iOS-simulator-x86_64", "macos-15", "x86_64"),
+    ("macos", "macOS-universal", "macos-26", ""),
+    ("ios", "iOS-device-unsigned", "macos-26", "aarch64"),
+    ("ios", "iOS-simulator-arm64", "macos-26", "aarch64-sim"),
+    ("ios", "iOS-simulator-x86_64", "macos-15-intel", "x86_64"),
     ("web", "Web", "ubuntu-24.04", ""),
 ]
 
@@ -45,11 +76,19 @@ if os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_REF_TYPE"] =
 elif os.environ.get("PUBLISH") == "true":
     if platform != "all" or os.environ["GITHUB_REF"] != "refs/heads/main":
         raise SystemExit("Recovery requires main and all targets")
-    # Allow CI repairs without moving a signed or already public tag.
-    subprocess.run(["git", "diff", "--exit-code", "--quiet", "refs/tags/" + tag, "HEAD",
-                    "--", ".", ":(exclude).github", ":(exclude)docs", ":(exclude)README.md",
-                    ":(exclude)scripts/check-installer.mjs"], check=True)
+    verify_source("refs/tags/" + tag)
     publish = True
+
+reuse = os.environ.get("REUSE_RUN", "")
+if reuse:
+    if not publish or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch":
+        raise SystemExit("Reuse is only available during explicit release recovery")
+    verified = previous_builds(reuse)
+    # Always rebuild Web as a fast smoke check, and keep a non-empty matrix.
+    for item in matrix:
+        if item["id"] in verified and item["platform"] != "web":
+            item["reuse"] = True
+            item["runner"] = "ubuntu-24.04"
 
 with open(os.environ["GITHUB_OUTPUT"], "a") as f:
     print("version=" + version, "tag=" + tag, "publish=" + str(publish).lower(),
