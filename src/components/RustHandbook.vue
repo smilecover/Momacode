@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
-import { ArrowLeft, ChevronDown, CloudDownload, History, Layers, ListFilter, Search, X } from '@lucide/vue'
-import { desktop, job } from '../toolchains'
+import { ArrowLeft, ChevronDown, History, Layers, ListFilter, Search, X } from '@lucide/vue'
 import { loadCatalog, releaseText } from '../rust-std'
 import { kinds, modes, type Catalog, type Mode } from '../rust-std/catalog'
 import RustArticle from './RustArticle.vue'
@@ -10,7 +9,6 @@ import './handbook.css'
 import './rust-book.css'
 
 const props=defineProps<{selected?:string}>()
-defineEmits<{tools:[]}>()
 const book=shallowRef<Catalog>()
 const error=ref(false)
 const term=ref('')
@@ -26,7 +24,6 @@ const rail=ref<HTMLElement>()
 const item=computed(()=>book.value?.lookup(props.selected))
 const results=computed(()=>book.value?.search(term.value,mode.value,version.value,scope.value,kind.value) ?? [])
 const release=computed(()=>book.value?.releases.findIndex(([v])=>v===version.value) ?? -1)
-const localVersion=computed(()=>job.tool==='rust' && job.current?.version)
 async function init() {
   error.value=false
   try {
@@ -75,9 +72,6 @@ watch([showNotes,release],async ([open,i],_,onCleanup)=>{
       <a href="#rust/catalog" aria-label="返回课程"><ArrowLeft />课程目录</a>
       <h1>Rust 标准库</h1>
       <span v-if="book" class="rust-edition">文档 {{ book.version }} · {{ book.date }}</span>
-      <button v-if="desktop" class="rust-local" @click="$emit('tools')">
-        <CloudDownload />{{ job.busy === 'update' ? '工具链更新中' : localVersion ? '本机 '+localVersion : '本机工具链' }}
-      </button>
     </div>
     <p v-if="error" role="alert">无法读取标准库索引。<button class="secondary" @click="init">重新加载</button></p>
     <p v-else-if="!book" role="status">正在读取离线索引…</p>
@@ -88,8 +82,6 @@ watch([showNotes,release],async ([open,i],_,onCleanup)=>{
             <option v-for="[v,d] in book.releases" :key="v" :value="v">{{ v }} · {{ d }}</option>
           </select>
         </label>
-        <button v-if="localVersion && book.releases.some(([v])=>v===localVersion) && localVersion !== version"
-          @click="version=localVersion; changeVersion()">对照本机版本</button>
         <button v-for="m in (['available','stable','deprecated','removed'] as const)" :key="m"
           :aria-pressed="mode===m" @click="mode=mode===m?'all':m; expanded=true">{{ modes[m] }}</button>
         <button :aria-expanded="showNotes" @click="showNotes=!showNotes">发行记录<ChevronDown /></button>

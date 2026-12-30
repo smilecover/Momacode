@@ -183,9 +183,6 @@ pub async fn rust_exercise(
         return Err("仅学习主窗口可启动 Rust 练习。".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
-        let _guard = crate::toolchains::RUST
-            .try_lock()
-            .map_err(|_| "Rust 工具链正忙，请稍后再运行。")?;
         run(source, Language::Rust(test), vec![String::new()])
     })
     .await

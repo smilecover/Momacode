@@ -1,7 +1,5 @@
 #[cfg(desktop)]
 mod exercise;
-#[cfg(desktop)]
-mod toolchains;
 mod updates;
 
 #[tauri::command]
@@ -63,7 +61,6 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             updates::install_update,
-            toolchains::manage_toolchain,
             open_rust_reference,
             updates::release_asset,
             updates::open_release,

@@ -16,7 +16,6 @@ import LessonList from './components/LessonList.vue'
 import WindowControls from './components/WindowControls.vue'
 import UpdatePanel from './components/UpdatePanel.vue'
 import { available, currentVersion, installing, scheduleChecks } from './updates'
-import { desktop, job } from './toolchains'
 import type { Catalog } from './rust-std/catalog'
 import './style.css'
 import './course-switch.css'
@@ -29,7 +28,6 @@ const Classroom = defineAsyncComponent(() => import('./components/Classroom.vue'
 const Handbook = defineAsyncComponent(() => import('./components/TagHandbook.vue'))
 const PropertyHandbook = defineAsyncComponent(() => import('./components/PropertyHandbook.vue'))
 const RustHandbook = defineAsyncComponent(() => import('./components/RustHandbook.vue'))
-const ToolchainPanel = defineAsyncComponent(() => import('./components/ToolchainPanel.vue'))
 const isRust = computed(() => settings.course === 'rust')
 const rustLibrary = shallowRef<Catalog>()
 async function indexRust() {
@@ -65,9 +63,9 @@ const activeTab = computed(() => Math.max(0, navigation.value.findIndex(tab =>
   tab.page === (['lesson', 'tags'].includes(page.value) ? 'catalog' : page.value))))
 const expanded = ref<number[]>([Number(selected.value) || resume.value.chapter])
 const dialog = ref<HTMLDialogElement>()
-type Modal = 'search' | 'stats' | 'courses' | 'updates' | 'tools'
+type Modal = 'search' | 'stats' | 'courses' | 'updates'
 const modal = ref<Modal | null>(null)
-const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新', tools: '本机工具链' }
+const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新' }
 const searchField = ref<HTMLInputElement>()
 const query = ref('')
 const rustHits = computed(() => isRust.value && query.value.trim() && rustLibrary.value
@@ -289,7 +287,7 @@ onUnmounted(() => {
 
       <Handbook v-else-if="page === 'tags' && hasTags" :key="settings.course" :selected="selected" />
       <PropertyHandbook v-else-if="page === 'tags' && isCss" :selected="selected" />
-      <RustHandbook v-else-if="page === 'tags' && isRust" :selected="selected" @tools="openModal('tools')" />
+      <RustHandbook v-else-if="page === 'tags' && isRust" :selected="selected" />
       <Suspense v-else>
         <Classroom :key="settings.course + lesson.id + page" :lesson="lesson" :practice="page === 'practice'" />
         <template #fallback><div class="empty">正在准备编辑器…</div></template>
@@ -339,8 +337,7 @@ onUnmounted(() => {
         <p v-else-if="!tagHits.length && !cssHits.length && !rustHits.length" class="empty">没有匹配的内容，换个关键词试试。</p>
       </div>
     </div>
-    <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" @tools="modal = 'tools'" />
-    <ToolchainPanel v-else-if="modal === 'tools' && desktop" @dismiss="dialog?.close()" />
+    <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" />
     <div v-else-if="modal === 'stats'" class="stats">
       <div class="stats-top">
         <img src="/momacode.png" alt=""><h2>{{ course.title }} 学习记录</h2>
@@ -350,9 +347,6 @@ onUnmounted(() => {
         <CloudDownload /> 软件更新
         <span>{{ installing ? '正在更新' : available ? '发现新版本' : 'v' + currentVersion }}</span>
         <ChevronRight />
-      </button>
-      <button v-if="desktop" class="version-link" @click="modal = 'tools'">
-        <SquareTerminal /> 本机工具链<span>{{ job.busy ? '任务进行中' : '检测与更新' }}</span><ChevronRight />
       </button>
       <div class="stats-line">
         <span><CircleCheck />已完成 {{ completed.length }} 节</span>

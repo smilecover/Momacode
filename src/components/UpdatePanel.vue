@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowUpRight, Check, Download, RefreshCw, Terminal, X } from '@lucide/vue'
-import { desktop, job } from '../toolchains'
+import { ArrowUpRight, Check, Download, RefreshCw, X } from '@lucide/vue'
 import { available, checkUpdates, currentVersion, download, install, installing, openRelease, toggleChecks, update } from '../updates'
 
-defineEmits<{ dismiss: [], tools: [] }>()
+defineEmits<{ dismiss: [] }>()
 const release = computed(() => update.data.release)
 const checking = computed(() => update.state === 'checking')
 const percent = computed(() => Math.min(100, Math.floor(100 * update.received / (update.total || 1))))
@@ -41,7 +40,7 @@ const status = computed(() => {
         <p>{{ download.file }} · {{ (download.size / 1048576).toFixed(1) }} MB</p>
         <p v-if="download.signed">安装前会校验版本和签名。安装时应用将重新启动，请先保存练习。</p>
         <p v-else>将打开 GitHub 下载安装包。下载完成后请通过系统安装。</p>
-        <button class="primary" :disabled="checking || !!job.busy" @click="download.signed ? install() : openRelease(download.file)">
+        <button class="primary" :disabled="checking" @click="download.signed ? install() : openRelease(download.file)">
           <Download />{{ download.signed ? '下载并安装' : '下载安装包' }}
         </button>
       </div>
@@ -53,9 +52,6 @@ const status = computed(() => {
         <button class="release-link" @click="openRelease()">GitHub 发布页<ArrowUpRight /></button>
       </div>
     </template>
-    <button v-if="desktop && !installing" class="version-link" @click="$emit('tools')">
-      <Terminal />本机工具链<span>{{ job.busy ? '任务进行中' : 'Rust · Tauri · Flutter · TypeScript' }}</span>
-    </button>
     <div class="automatic">
       <div>
         <strong>自动检查更新</strong>

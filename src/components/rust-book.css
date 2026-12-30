@@ -2,13 +2,12 @@
 .rust-book .guide-top h1 { letter-spacing:-.02em; }
 .rust-edition, .rust-book footer { color:var(--sub); font-size:13px; }
 .rust-book footer { text-align:center; margin-top:20px; }
-.rust-local, .rust-versions, .rust-versions label, .rust-versions button, .rust-count,
+.rust-versions, .rust-versions label, .rust-versions button, .rust-count,
 .rust-notes > div, .rust-crumbs, .rust-external, .rust-ownership, .rust-book .guide-static > div {
   display:flex; align-items:center; gap:7px;
 }
-.rust-local, .rust-versions, .rust-scope, .rust-crumbs, .rust-count, .rust-ownership { font-size:13px; color:var(--text); }
-.rust-local, .rust-links a, .rust-versions button, .rust-scope button { padding:8px 10px; border-radius:9px; font-weight:600; }
-.rust-local { margin-left:auto; background:var(--tint); color:var(--accent); }
+.rust-versions, .rust-scope, .rust-crumbs, .rust-count, .rust-ownership { font-size:13px; color:var(--text); }
+.rust-links a, .rust-versions button, .rust-scope button { padding:8px 10px; border-radius:9px; font-weight:600; }
 .rust-versions { flex-wrap:wrap; padding:10px 14px; margin-bottom:16px; gap:5px; }
 .rust-versions label { margin-right:10px; }
 .rust-versions select, .rust-members input { color:var(--ink); background:var(--soft); font:inherit; border:1px solid var(--line); padding:7px; border-radius:8px; max-width:100%; }
