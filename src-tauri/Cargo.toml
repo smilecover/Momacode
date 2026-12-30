@@ -1,6 +1,6 @@
 [package]
 name = "momacode"
-version = "0.8.0"
+version = "0.8.1"
 description = "Momacode 编程语言学习软件"
 edition = "2024"
 
