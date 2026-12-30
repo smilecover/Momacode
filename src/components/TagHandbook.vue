@@ -6,6 +6,7 @@ import {
 } from '@lucide/vue'
 import { collections, entryLink, inExample, searchEntries } from '../handbook'
 import { course, lessons, link, settings, study } from '../study'
+import { cssForHtml } from '../css-tag-help'
 import Playground from './Playground.vue'
 import './classroom.css'
 import './handbook.css'
@@ -22,6 +23,7 @@ const field = ref<HTMLInputElement>()
 const snippet = ref<HTMLElement>()
 const copied = ref(false)
 const current = computed(() => all.find(e => e.id === props.selected) ?? all[0])
+const styles = computed(() => lang === 'html' ? cssForHtml(current.value.id) : undefined)
 const filtered = computed(() => searchEntries(category.value ? all.filter(e => e.category === category.value) : all, query.value))
 const sequence = computed(() => filtered.value.includes(current.value) ? filtered.value : all)
 const position = computed(() => sequence.value.indexOf(current.value))
@@ -139,6 +141,10 @@ onMounted(showActive)
             <li v-for="rule in current.rules" :key="rule">{{ rule }}</li>
           </ul>
           <div class="guide-caution"><TriangleAlert /><p><strong>易错点</strong>{{ current.trap }}</p></div>
+          <div v-if="styles" class="html-properties">
+            <a :href="styles.href">查看 &lt;{{ styles.tag }}&gt; 的 CSS 属性<ChevronRight /></a>
+            <p v-if="styles.note">{{ styles.note }}</p>
+          </div>
         </div>
 
         <div class="guide-code-title"><CodeXml /><h3>{{ current.note ? '完整写法' : '动手试试' }}</h3>

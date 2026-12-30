@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "test:handbook": "node scripts/check-handbook.mjs",
+    "test:handbook": "node scripts/check-handbook.mjs && node scripts/check-css-handbook.mjs",
     "test:rust": "node scripts/check-rust.mjs",
     "test:native": "node scripts/check-native.mjs",
     "test:qt": "node scripts/check-qt.mjs",

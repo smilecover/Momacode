@@ -36,6 +36,16 @@ HTML 练习区提供 `moma.png`、`sun.svg`、`moon.svg`、`tone.wav` 四个示�
 
 从选择器与层叠开始，学习排版与配色、盒模型与定位、Flexbox、Grid、响应式布局和动效，最后为海风读书会制作一张响应式报名卡。每一节都有独立的示例与参考答案。
 
+#### CSS 属性手册
+
+在 CSS 首页、课程目录或练习页打开「属性手册」。课堂中的「本课属性」可直接定位到示例所用的声明。按 `Ctrl+K` 也能搜索属性名、中文用途或 `<img>` 等标签。HTML 手册中的元素可反查相关样式，遇到 `source` 这类只提供资源的节点会说明应该把样式写在哪个元素上。
+
+手册有 35 类、1,026 项，标签筛选提供 124 个 HTML、SVG 和 MathML 节点入口。标签列表列举常用场景。先检查元素生成的盒子、父子关系和布局条件，再判断声明是否生效。可在 `object-fit` 中切换 `contain` 与 `cover`，或在 `grid-template-columns` 中试用 `80px 1fr`。编辑器单独保存每项草稿，预览下方展示示例选择器首个匹配元素的计算结果（内核能返回值时）。
+
+离线数据快照取自 [W3C Webref CSS 8.8.4](https://github.com/w3c/webref/tree/main/packages/css)（[MIT 许可](public/webref-LICENSE.txt)）、[MDN Data 2.39.0](https://github.com/mdn/data) 和 [MDN BCD 8.1.14](https://github.com/mdn/browser-compat-data)（CC0）。三份数据去重后有 997 个名称，另按 [W3C 属性索引](https://www.w3.org/Style/CSS/all-properties.en.html) 补充 29 个草案或历史条目。自定义属性按 `--*` 计一次，排除索引占位符、选择器和仅限特定 at 规则的描述符。手册标出实验性、旧提案、前缀与弃用状态。浏览器版本按属性级记录，`CSS.supports` 只检查示例声明的语法。打印、语音媒体和空间布局等需要相应环境才能验证效果。
+
+维护时用 `node scripts/update-css-reference.mjs` 重建固定版本的数据，正常构建无需联网更新。升级数据需同时更新脚本内的版本和归档摘要，复核 [补充定义](src/css-handbook/supplement.ts) 及中文示例，再运行 `pnpm run test:handbook` 检查属性、标签、课程关联与示例覆盖。
+
 点「查看 HTML」查看本节提供的只读结构，在 `style.css` 中编辑样式。示例已载入基础字体、页边距和标题样式。停下输入半秒或按 `Ctrl+Enter` 更新预览，点「窄屏」可将预览限制在 300px 以内。点击预览区右上角的「等待练习」或「样式已匹配」，可逐项对照浏览器算出的值和题目目标。涉及多个宽度的题目会同时在 300px 和 600px 下检查。预览只使用本地内容。
 
 ### TypeScript 与 JavaScript · 6 章 48 节

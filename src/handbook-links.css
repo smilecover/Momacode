@@ -16,6 +16,8 @@
 .tag-hits a { padding: 8px; gap: 10px; font-size: 14px; border-radius: 10px; }
 .tag-hits a:hover { background: var(--soft); }
 .tag-hits small { margin-left: auto; color: var(--sub); white-space: nowrap; }
+.tag-hits code { min-width: 0; }
+.tag-hits a span { flex-shrink: 0; max-width: 49%; }
 .practice-tags { white-space: nowrap; color: var(--accent); }
 @media (max-width: 680px) {
   .section-title:has(.tag-launch) .course-meta, .tag-catalog span, .practice:has(.practice-tags) .class-nav .slash { display: none; }

@@ -1,7 +1,7 @@
 import type { Lesson } from './course'
 
 // Only the fixed lesson markup is HTML. Insert the learner's stylesheet as text.
-export function renderCss(source: string, task: NonNullable<Lesson['css']>, dark: boolean) {
+export function renderCss(source: string, task: Pick<NonNullable<Lesson['css']>, 'markup' | 'checks'>, dark: boolean) {
   const nonce = crypto.randomUUID()
   const css = JSON.stringify(source).replace(/</g, '\\u003c')
   return `<!doctype html>
@@ -31,8 +31,10 @@ export function renderCss(source: string, task: NonNullable<Lesson['css']>, dark
     const checks = ${JSON.stringify(task.checks.map(([selector, property]) => [selector, property]))}
     function report() {
       const values = checks.map(([selector, property]) => {
-        const element = document.querySelector(selector)
-        return getComputedStyle(element).getPropertyValue(property).trim()
+        const at = selector.indexOf('::')
+        const element = document.querySelector(at < 0 ? selector : selector.slice(0, at))
+        if (!element) return ''
+        return getComputedStyle(element, at < 0 ? null : selector.slice(at)).getPropertyValue(property).trim()
       })
       parent.postMessage({ type: 'css-check', values, width: innerWidth }, '*')
     }

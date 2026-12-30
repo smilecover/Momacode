@@ -20,7 +20,8 @@ import { renderHtml } from '../html-preview'
 import { course, settings, study, storageError } from '../study'
 import type { Lesson } from '../course'
 
-type Exercise = Pick<Lesson, 'id' | 'code' | 'rust' | 'native' | 'script' | 'css' | 'qt' | 'tauri' | 'mobile'> & {
+type Exercise = Pick<Lesson, 'id' | 'code' | 'rust' | 'native' | 'script' | 'qt' | 'tauri' | 'mobile'> & {
+  css?: Pick<NonNullable<Lesson['css']>, 'markup' | 'checks'>
   html?: Pick<NonNullable<Lesson['html']>, 'selector' | 'text'>
 }
 const { lesson, example } = defineProps<{ lesson: Exercise, example?: boolean }>()
@@ -147,6 +148,15 @@ function locate(line: number, column: number) {
   editor.dispatch({ selection: { anchor: Math.min(row.to, row.from + column - 1) }, scrollIntoView: true })
   editor.focus()
 }
+function replaceDeclaration(before: string, after: string) {
+  if (!lesson.css || !example) return
+  const source = editor.state.doc.toString()
+  const from = source.indexOf(before)
+  if (from < 0 || from !== source.lastIndexOf(before)) return
+  editor.dispatch({ changes: { from, to: from + before.length, insert: after } })
+  run()
+}
+defineExpose({ replaceDeclaration })
 function reset() {
   editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: lesson.code } })
   confirm.value?.close()
@@ -236,7 +246,7 @@ onUnmounted(() => {
           <Smartphone />窄屏
         </button>
         <span v-if="documentTitle" class="tab-title" :title="documentTitle">{{ documentTitle }}</span>
-        <button v-if="lesson.css && !error" class="run-status inspect" :class="{ pending: !matches }" :disabled="running"
+        <button v-if="lesson.css && !example && !error" class="run-status inspect" :class="{ pending: !matches }" :disabled="running"
           title="对照浏览器计算值和练习目标" aria-live="polite" @click="inspection?.showModal()">
           {{ running ? '正在更新' : matches ? '样式已匹配' : '等待练习' }}<ChevronRight />
         </button>
@@ -252,6 +262,10 @@ onUnmounted(() => {
           tabindex="-1" sandbox="allow-scripts" :style="{ width: width + 'px' }" :srcdoc="result"></iframe>
       </template>
     </section>
+  </div>
+  <div v-if="example && lesson.css && !running && values[0]" class="property-result">
+    <span>首个匹配项的计算值</span>
+    <code>{{ lesson.css.checks[0][0] }} { {{ lesson.css.checks[0][1] }}: {{ values[0] }}; }</code>
   </div>
   <dialog v-if="lesson.css" ref="structure" class="overlay solution" aria-label="HTML 结构" @click.self="structure?.close()">
     <div>

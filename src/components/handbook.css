@@ -66,6 +66,9 @@
 .guide-caution { background: var(--soft); gap: 9px; align-items: flex-start; padding: 11px 14px; border-radius: 12px; }
 .guide-caution svg { color: #d17c27; margin-top: 4px; }
 .guide-caution strong { color: var(--ink); margin-right: 10px; }
+.html-properties { margin-top: 13px; }
+.html-properties a { display: inline-flex; gap: 5px; align-items: center; font-size: 14px; font-weight: 600; color: var(--guide); }
+.html-properties p { margin-top: 4px; font-size: 13px; color: var(--sub); }
 .guide-code-title { margin: 22px 0 8px; gap: 9px; }
 .guide-code-title h3 { font-size: 18px; }
 .guide-code-title svg, .guide-task svg { color: var(--guide); }
