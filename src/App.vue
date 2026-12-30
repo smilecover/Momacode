@@ -16,6 +16,8 @@ import LessonList from './components/LessonList.vue'
 import WindowControls from './components/WindowControls.vue'
 import UpdatePanel from './components/UpdatePanel.vue'
 import { available, currentVersion, installing, scheduleChecks } from './updates'
+import { desktop, job } from './toolchains'
+import type { Catalog } from './rust-std/catalog'
 import './style.css'
 import './course-switch.css'
 import './window.css'
@@ -26,9 +28,17 @@ import './handbook-links.css'
 const Classroom = defineAsyncComponent(() => import('./components/Classroom.vue'))
 const Handbook = defineAsyncComponent(() => import('./components/TagHandbook.vue'))
 const PropertyHandbook = defineAsyncComponent(() => import('./components/PropertyHandbook.vue'))
+const RustHandbook = defineAsyncComponent(() => import('./components/RustHandbook.vue'))
+const ToolchainPanel = defineAsyncComponent(() => import('./components/ToolchainPanel.vue'))
+const isRust = computed(() => settings.course === 'rust')
+const rustLibrary = shallowRef<Catalog>()
+async function indexRust() {
+  try { rustLibrary.value = await (await import('./rust-std')).loadCatalog() }
+  catch { /* Lesson search stays available. The handbook provides retry. */ }
+}
 const hasTags = computed(() => settings.course === 'html' || settings.course === 'vue3')
 const isCss = computed(() => settings.course === 'css')
-const bookTitle = computed(() => isCss.value ? '属性手册' : '标签手册')
+const bookTitle = computed(() => isRust.value ? '标准库手册' : isCss.value ? '属性手册' : '标签手册')
 const cssLibrary = shallowRef<typeof import('./css-handbook')>()
 const library = shallowRef<typeof import('./handbook')>()
 const route = ref(readRoute())
@@ -55,11 +65,13 @@ const activeTab = computed(() => Math.max(0, navigation.value.findIndex(tab =>
   tab.page === (['lesson', 'tags'].includes(page.value) ? 'catalog' : page.value))))
 const expanded = ref<number[]>([Number(selected.value) || resume.value.chapter])
 const dialog = ref<HTMLDialogElement>()
-type Modal = 'search' | 'stats' | 'courses' | 'updates'
+type Modal = 'search' | 'stats' | 'courses' | 'updates' | 'tools'
 const modal = ref<Modal | null>(null)
-const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新' }
+const titles = { search: '搜索课程', stats: '学习记录', courses: '切换课程', updates: '软件更新', tools: '本机工具链' }
 const searchField = ref<HTMLInputElement>()
 const query = ref('')
+const rustHits = computed(() => isRust.value && query.value.trim() && rustLibrary.value
+  ? rustLibrary.value.search(query.value).slice(0,5) : [])
 const cssHits = computed(() => isCss.value && query.value.trim() && cssLibrary.value
   ? cssLibrary.value.lookup(query.value).slice(0,5) : [])
 const tagHits = computed(() => hasTags.value && query.value.trim() && library.value
@@ -80,6 +92,7 @@ const chapterCount = (n: number) => chapters.value[n - 1].lessons.filter(isDone)
 async function openModal(type: Modal) {
   modal.value = type
   query.value = ''
+  if (type === 'search' && isRust.value && !rustLibrary.value) void indexRust()
   if (type === 'search' && isCss.value && !cssLibrary.value) {
     void import('./css-handbook').then(module => cssLibrary.value = module)
   }
@@ -92,6 +105,12 @@ async function openModal(type: Modal) {
   if (type === 'courses') dialog.value?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true })
 }
 async function searchFirst() {
+  if (isRust.value && !rustLibrary.value) await indexRust()
+  if (rustHits.value.length) {
+    dialog.value?.close()
+    location.hash = rustHits.value[0].href
+    return
+  }
   if (isCss.value && !cssLibrary.value) cssLibrary.value = await import('./css-handbook')
   if (cssHits.value.length && cssLibrary.value) {
     dialog.value?.close()
@@ -218,7 +237,7 @@ onUnmounted(() => {
         <div class="section-title">
           <h2>课程章节</h2>
           <span class="course-meta">{{ chapters.length }} 章<span>·</span>{{ lessons.length }} 课时<span class="total-time"><Clock3 />{{ Math.floor(courseDuration / 60) }} 小时 {{ courseDuration % 60 }} 分钟</span></span>
-          <a v-if="hasTags || isCss" class="tag-launch" :href="link('tags')"><BookOpenText />{{ bookTitle }}</a>
+          <a v-if="hasTags || isCss || isRust" class="tag-launch" :href="link('tags')"><BookOpenText />{{ bookTitle }}</a>
           <div class="view-buttons">
             <button title="网格视图" :aria-pressed="!settings.list" @click="settings.list = false"><LayoutGrid /></button>
             <button title="列表视图" :aria-pressed="settings.list" @click="settings.list = true"><List /></button>
@@ -236,9 +255,9 @@ onUnmounted(() => {
             {{ expanded.length === chapters.length ? '全部收起' : '全部展开' }}<ChevronDown :class="{ turn: expanded.length === chapters.length }" />
           </button>
         </div>
-        <a v-if="hasTags || isCss" class="tag-catalog panel" :href="link('tags')">
+        <a v-if="hasTags || isCss || isRust" class="tag-catalog panel" :href="link('tags')">
           <BookOpenText /><strong>{{ course.title }} {{ bookTitle }}</strong>
-          <span>{{ isCss ? '按属性或标签查用法、看生效条件、动手改样式' : '查用法、看示例、动手改代码' }}</span><ChevronRight />
+          <span>{{ isRust ? '查 std、core、alloc 的 API、使用示例与版本变化' : isCss ? '按属性或标签查用法、看生效条件、动手改样式' : '查用法、看示例、动手改代码' }}</span><ChevronRight />
         </a>
         <section v-for="c in chapters" :id="'chapter-' + c.number" :key="c.number" class="chapter-panel panel" :class="'tone-' + c.number">
           <button class="accordion" :aria-expanded="expanded.includes(c.number)" @click="toggleChapter(c.number)">
@@ -270,6 +289,7 @@ onUnmounted(() => {
 
       <Handbook v-else-if="page === 'tags' && hasTags" :key="settings.course" :selected="selected" />
       <PropertyHandbook v-else-if="page === 'tags' && isCss" :selected="selected" />
+      <RustHandbook v-else-if="page === 'tags' && isRust" :selected="selected" @tools="openModal('tools')" />
       <Suspense v-else>
         <Classroom :key="settings.course + lesson.id + page" :lesson="lesson" :practice="page === 'practice'" />
         <template #fallback><div class="empty">正在准备编辑器…</div></template>
@@ -299,6 +319,11 @@ onUnmounted(() => {
         <button class="icon-button" title="关闭" @click="dialog?.close()"><X /></button>
       </div>
       <div class="results">
+        <div v-if="rustHits.length" class="tag-hits">
+          <a v-for="item in rustHits" :key="item.id" :href="item.href" @click="dialog?.close()">
+            <code>{{ item.path }}{{ item.implQuery ? '::'+item.implQuery : '' }}</code><small>{{ item.implQuery ? '相关实现' : item.extra?.removed ? '已移除' : item.unstable ? '实验' : item.since || 'Rust' }}</small>
+          </a>
+        </div>
         <div v-if="cssHits.length && cssLibrary" class="tag-hits">
           <a v-for="item in cssHits" :key="item.name" :href="cssLibrary.propertyLink(item.name)" @click="dialog?.close()">
             <code>{{ item.name }}</code><span>{{ item.title }}</span><small>CSS</small>
@@ -311,10 +336,11 @@ onUnmounted(() => {
           </a>
         </div>
         <LessonList v-if="matches.length" :items="matches" @select="dialog?.close()" />
-        <p v-else-if="!tagHits.length && !cssHits.length" class="empty">没有匹配的内容，换个关键词试试。</p>
+        <p v-else-if="!tagHits.length && !cssHits.length && !rustHits.length" class="empty">没有匹配的内容，换个关键词试试。</p>
       </div>
     </div>
-    <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" />
+    <UpdatePanel v-else-if="modal === 'updates'" @dismiss="dialog?.close()" @tools="modal = 'tools'" />
+    <ToolchainPanel v-else-if="modal === 'tools' && desktop" @dismiss="dialog?.close()" />
     <div v-else-if="modal === 'stats'" class="stats">
       <div class="stats-top">
         <img src="/momacode.png" alt=""><h2>{{ course.title }} 学习记录</h2>
@@ -324,6 +350,9 @@ onUnmounted(() => {
         <CloudDownload /> 软件更新
         <span>{{ installing ? '正在更新' : available ? '发现新版本' : 'v' + currentVersion }}</span>
         <ChevronRight />
+      </button>
+      <button v-if="desktop" class="version-link" @click="modal = 'tools'">
+        <SquareTerminal /> 本机工具链<span>{{ job.busy ? '任务进行中' : '检测与更新' }}</span><ChevronRight />
       </button>
       <div class="stats-line">
         <span><CircleCheck />已完成 {{ completed.length }} 节</span>

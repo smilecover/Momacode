@@ -10,6 +10,7 @@ import './classroom.css'
 const { lesson, practice } = defineProps<{ lesson: Lesson, practice: boolean }>()
 const TagLinks = defineAsyncComponent(() => import('./TagLinks.vue'))
 const PropertyLinks = defineAsyncComponent(() => import('./PropertyLinks.vue'))
+const RustLinks = defineAsyncComponent(() => import('./RustLinks.vue'))
 const language = settings.course
 const guide = lesson.html ?? lesson.css ?? lesson.script ?? lesson.rust ?? lesson.native ?? lesson.qt ?? lesson.tauri ?? lesson.mobile
 const explore = lesson.mobile?.explore ?? lesson.tauri?.explore ?? lesson.qt?.explore ?? lesson.native?.explore ?? lesson.rust?.explore ?? lesson.script?.explore
@@ -77,7 +78,7 @@ async function choose(i: number) {
   <section class="classroom" :class="{ practice }">
     <div class="class-nav">
       <a class="back-link" :href="link('catalog/' + lesson.chapter)"><List />课程目录</a>
-      <a v-if="practice && ['html','vue3','css'].includes(language)" class="practice-tags" :href="link('tags')">{{ language === 'css' ? '属性手册' : '标签手册' }}</a>
+      <a v-if="practice && ['html','vue3','css','rust'].includes(language)" class="practice-tags" :href="link('tags')">{{ language === 'rust' ? '标准库' : language === 'css' ? '属性手册' : '标签手册' }}</a>
       <span class="slash">/</span>
       <button class="chooser" @click="switchLesson">
         {{ practice ? lesson.title : '第 ' + pad(lesson.chapter) + ' 章 · ' + chapter.title }}<ChevronDown />
@@ -116,6 +117,7 @@ async function choose(i: number) {
         <p v-else class="explain">{{ lesson.explanation }}</p>
         <TagLinks v-if="language === 'html' || language === 'vue3'" :lang="language" :code="lesson.code" />
         <PropertyLinks v-if="lesson.css" :code="lesson.code + '\n' + lesson.css.solution" />
+        <RustLinks v-if="lesson.rust" :code="lesson.code + '\n' + lesson.rust.solution" />
         <div class="assignment">
           <strong><img src="/momacode.png" alt="小墨">动手试试</strong>
           <p>{{ lesson.task }}</p>

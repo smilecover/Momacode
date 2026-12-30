@@ -119,6 +119,27 @@ mid 3 25
 "Rust,12", "Vue,5", "Rust,8" | cargo run --quiet -- --min 20
 ```
 
+#### Rust 标准库手册
+
+从 Rust 首页、目录或练习进入「标准库手册」（`#rust/tags`）。课堂会列出示例涉及的常用类型。按 `Ctrl+K` 可搜 `Vec::push`、`Arc::clone`、`std::io::Error::other` 或「文件」。从类型页展开成员或特征实现，查看签名和示例。先阅读安全条件，部分官方示例故意触发编译错误或 panic。
+
+离线正文基于 [Rust 1.101.0](https://doc.rust-lang.org/1.101.0/std/)（2026-12-24）的 x86_64 Linux rustdoc 分发包。包括 std、core、alloc 的 53,170 个公开文档条目，按路径计数，重导出和解引用转发可能指向同一 API。另有 75,794 条特征实现声明。库、模块和常用 API 提供中文导读，官方正文和发行说明保留英文。条目按需解压，可从手册跳转官方文档和源码。原文遵循 [Rust MIT 许可](public/rust-std/LICENSE-MIT.txt)。
+
+切换对照版本可查看 0.1 至 1.101.0 的 159 份[发行记录](https://github.com/rust-lang/rust/blob/1.101.0/RELEASES.md)。稳定引入和 const 时间来自 rustdoc，按当前路径的上级版本估算可用性。弃用、移除、撤销弃用分别记录。当前文档没有完整的历史删除清单，旧路径和隐藏 API 的补充记录见 [history.ts](src/rust-std/history.ts)。未标注的时间保留未知。筛选不会重建历史签名、每个目标平台或每个 nightly 的快照。
+
+构建应用直接使用 `public/rust-std`。重新生成快照时，在 `src-tauri/target/rust-reference` 放入官方 [rust-docs.tar.xz](https://static.rust-lang.org/dist/2026-12-24/rust-docs-1.101.0-x86_64-unknown-linux-gnu.tar.xz)（下载后改名）、[RELEASES.md](https://raw.githubusercontent.com/rust-lang/rust/1.101.0/RELEASES.md) 和 [LICENSE-MIT](https://raw.githubusercontent.com/rust-lang/rust/1.101.0/LICENSE-MIT)。使用 Windows 自带 tar.exe 或 bsdtar 执行 `pnpm run docs:rust` 后运行 `pnpm run test:handbook`。升级快照时同步修改 [生成脚本](scripts/rust-std) 的版本、日期和文件校验值，并核实历史记录及覆盖测试。
+
+#### 桌面端工具链更新
+
+点击头像或「软件更新」中的「本机工具链」，Rust 手册顶部也有入口。检测后先核对路径、版本和影响范围。点击「确认并更新」才会执行更新。运行中可关闭面板继续阅读，请保持应用运行。结束后会重新读取工具版本，文档快照随应用发布更新。
+
+- Rust 通过 [rustup](https://rust-lang.github.io/rustup/basics.html) 运行 `rustup update stable --no-self-update`。仅支持已安装的 stable。保留默认工具链、其他通道与项目锁定文件。启动目录及其父目录中的最近一份工具链文件可用于提示指定版本。练习在临时目录运行，实际使用的版本还取决于 PATH 和 rustup 覆盖设置。
+- [Tauri CLI](https://v2.tauri.app/reference/cli/) 可选择 npm 全局包 `@tauri-apps/cli`（`tauri` 命令）或 Cargo 的 `tauri-cli`（`cargo tauri` 命令）。两种渠道单独检测，未安装时先显示安装确认，仅处理 2.x 正式版。Cargo 会在本机编译，需要可用的 Rust 工具链。使用 `pnpm tauri` 等项目命令时请按[项目依赖更新指南](https://v2.tauri.app/develop/updating-dependencies/)维护项目自身的 CLI、API、插件和锁文件。
+- [Flutter](https://docs.flutter.dev/install/upgrade) 使用 `flutter upgrade` 更新直接安装的 stable 或 beta 渠道 SDK 及其内置 Dart。需已初始化版本缓存。独立 Dart、固定提交和 FVM 项目请通过原管理工具维护。
+- TypeScript 仅处理当前 Node 配套 npm 的全局正式版。向已配置的 registry 查询 latest，较新时按确切版本安装，关闭包脚本。不会改写课程项目的依赖或锁文件。
+
+移动端和网页端不执行工具链命令。桌面端使用当前用户权限，无自动提权，用户需信任本机 PATH 和原工具管理器的下载源。
+
 ### Tauri 2 · 12 章 60 节
 
 从 `#tauri/home` 进入。建议先掌握 Vue 3 的响应式状态、TypeScript 的异步调用和 Rust 的所有权、Result 与枚举。前 11 章是独立实验，第 12 章用五个独立阶段完成“小墨记忆卡”。所有示例默认使用 Vue、TypeScript、Vite 和 Rust。

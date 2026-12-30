@@ -1,6 +1,24 @@
 #[cfg(desktop)]
 mod exercise;
+#[cfg(desktop)]
+mod toolchains;
 mod updates;
+
+#[tauri::command]
+fn open_rust_reference(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let link = tauri::Url::parse(&url).map_err(|_| "文档链接无效")?;
+    if link.scheme() != "https"
+        || link.port().is_some()
+        || !(link.host_str() == Some("doc.rust-lang.org")
+            || link.host_str() == Some("github.com") && link.path().starts_with("/rust-lang/rust/"))
+    {
+        return Err("仅支持 Rust 官方文档地址".into());
+    }
+    app.opener()
+        .open_url(link.to_string(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
 
 #[cfg(windows)]
 fn style_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
@@ -45,6 +63,8 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             updates::install_update,
+            toolchains::manage_toolchain,
+            open_rust_reference,
             updates::release_asset,
             updates::open_release,
             exercise::rust_exercise,
@@ -52,6 +72,7 @@ pub fn run() {
         ]);
     #[cfg(mobile)]
     let builder = builder.invoke_handler(tauri::generate_handler![
+        open_rust_reference,
         updates::release_asset,
         updates::open_release,
     ]);

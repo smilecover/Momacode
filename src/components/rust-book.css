@@ -1,0 +1,75 @@
+.rust-book .guide-top { flex-wrap:wrap; gap:10px 16px; }
+.rust-book .guide-top h1 { letter-spacing:-.02em; }
+.rust-edition, .rust-book footer { color:var(--sub); font-size:13px; }
+.rust-book footer { text-align:center; margin-top:20px; }
+.rust-local, .rust-versions, .rust-versions label, .rust-versions button, .rust-count,
+.rust-notes > div, .rust-crumbs, .rust-external, .rust-ownership, .rust-book .guide-static > div {
+  display:flex; align-items:center; gap:7px;
+}
+.rust-local, .rust-versions, .rust-scope, .rust-crumbs, .rust-count, .rust-ownership { font-size:13px; color:var(--text); }
+.rust-local, .rust-links a, .rust-versions button, .rust-scope button { padding:8px 10px; border-radius:9px; font-weight:600; }
+.rust-local { margin-left:auto; background:var(--tint); color:var(--accent); }
+.rust-versions { flex-wrap:wrap; padding:10px 14px; margin-bottom:16px; gap:5px; }
+.rust-versions label { margin-right:10px; }
+.rust-versions select, .rust-members input { color:var(--ink); background:var(--soft); font:inherit; border:1px solid var(--line); padding:7px; border-radius:8px; max-width:100%; }
+.rust-versions button:last-child, .rust-notes button, .rust-crumbs .rust-external { margin-left:auto; }
+.rust-versions button:hover, .rust-scope button:hover { background:var(--soft); }
+.rust-versions [aria-pressed=true], .rust-scope [aria-pressed=true], .rust-versions [aria-expanded=true] { color:var(--accent); background:var(--tint); }
+.rust-notes { padding:18px; margin-bottom:18px; }
+.rust-notes > div { flex-wrap:wrap; }
+.rust-notes p { font-size:13px; color:var(--sub); margin:9px 0; }
+.rust-notes pre, .rust-members pre, .rust-signature { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.65 var(--mono); }
+.rust-notes pre { max-height:45vh; overflow:auto; padding:15px; color:var(--text); background:var(--soft); border-radius:12px; }
+.rust-book .guide-rail { height:calc(100dvh - var(--header) - 48px); }
+.rust-book .guide-filters { grid-template-columns:minmax(0,1fr); }
+.rust-scope { display:flex; justify-content:space-between; }
+.rust-scope button { padding:6px 7px; }
+.rust-count { justify-content:space-between; }
+.rust-count button, .rust-crumbs a, .rust-more, .rust-external, .rust-state a, .rust-links button { color:var(--accent); }
+.rust-book .guide-list a { align-items:baseline; padding-block:11px; }
+.rust-book .guide-list small { font:12px/1.4 var(--mono); color:var(--sub); width:100%; overflow-wrap:anywhere; }
+.rust-more { width:100%; padding:12px; font-size:13px; }
+.rust-crumbs, .rust-ownership { flex-wrap:wrap; color:var(--sub); }
+.rust-crumbs b { font-size:12px; background:var(--soft); color:var(--text); border-radius:6px; padding:3px 6px; }
+.rust-book .guide-description h2 code { min-width:0; font-size:clamp(20px,2.2vw,30px); }
+.rust-facts { margin:18px 0 12px; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.rust-facts div { background:var(--soft); border-radius:12px; padding:13px; }
+.rust-facts span { display:block; font-size:12px; color:var(--sub); margin-bottom:5px; }
+.rust-facts strong { font-size:15px; font-variant-numeric:tabular-nums; }
+.rust-state { display:flex; flex-wrap:wrap; gap:3px 14px; align-items:center; }
+.rust-state strong { color:var(--accent); }
+.rust-book summary { cursor:pointer; padding-block:7px; font-size:14px; font-weight:600; }
+.rust-help summary { font-weight:400; font-size:13px; color:var(--sub); }
+.rust-external { display:inline-flex; gap:2px; font-size:13px; }
+.rust-help .rust-external { margin:6px 14px 2px 0; }
+.rust-ownership, .rust-members { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+.rust-ownership a, .rust-hint code { color:var(--accent); }
+.rust-hint code { font:14px/1.6 var(--mono); }
+.rust-members input { margin:7px 0; font-size:13px; }
+.rust-members code, .rust-members pre { font:13px/1.6 var(--mono); color:var(--text); }
+.rust-members pre { padding:6px 10px; background:var(--soft); }
+.rust-signature { margin-top:13px; background:#192333; color:#bcecd7; padding:16px 18px; border-radius:12px; }
+.rust-book .rust-hint { margin-top:8px; font-size:13px; }
+.rust-book .guide-caution { margin-top:12px; font-size:13px; }
+.rust-links { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; font-size:13px; }
+.rust-links a { color:var(--text); background:var(--soft); padding:6px 9px; font:600 13px/1.5 var(--mono); }
+.rust-links a:hover { color:var(--accent); background:var(--tint); }
+.rust-body { margin-top:16px; }
+.rust-body p { margin-top:10px; }
+.rust-body p code { padding:1px 4px; font:14px/1.6 var(--mono); background:var(--soft); border-radius:4px; color:var(--ink); }
+.rust-body h3 { margin:21px 0 9px; }
+.rust-body .guide-static { margin:12px 0; border-radius:12px; }
+.rust-body .guide-static span { font-size:12px; color:#c3cede; }
+.rust-body .guide-static pre { user-select:text; }
+@media(max-width:800px) {
+  .rust-book .guide-rail { height:auto; }
+  .rust-versions { padding:9px; gap:2px; margin-bottom:10px; }
+  .rust-versions button { font-size:12px; padding:7px; }
+  .rust-versions label { width:100%; margin:0 0 5px; }
+  .rust-facts { grid-template-columns:repeat(2,1fr); }
+  .rust-facts div { padding:10px; }
+  .rust-book .guide-top { gap:7px; }
+  .rust-edition { font-size:12px; }
+  .rust-book .guide-static { padding:10px 12px; }
+  .rust-book .guide-static pre { font-size:13px; }
+}
