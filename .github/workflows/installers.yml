@@ -13,7 +13,7 @@ on:
         default: all
       apple_runner:
         type: choice
-        description: Apple 构建主机，队列繁忙时可切换。目标架构保持不变
+        description: Apple 主机，auto 在重试时切换。模拟器只使用匹配架构的主机
         options: [auto, macos-15-intel, macos-26-intel, macos-15, macos-26]
         default: auto
       publish:
@@ -57,9 +57,9 @@ jobs:
         with:
           persist-credentials: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
           fetch-depth: 0
-      - name: Test versioning with a temporary Git remote
+      - name: Test versioning, Apple scheduling and recovery offline
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: python3 -B .github/scripts/test_versioning.py
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py'
       - name: Verify version and choose targets
         id: plan
         env:
@@ -80,7 +80,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ github.run_attempt == '2' && matrix.alternate || matrix.runner }}
     permissions:
       contents: read
       actions: read
@@ -212,7 +212,7 @@ jobs:
     if: >-
       !cancelled() && needs.prepare.result == 'success' &&
       (needs.release.result == 'success' || (inputs.simulator_tag && needs.release.result == 'skipped'))
-    runs-on: macos-15-intel
+    runs-on: ${{ github.run_attempt == '2' && 'macos-26-intel' || 'macos-15-intel' }}
     timeout-minutes: 45
     permissions:
       contents: write

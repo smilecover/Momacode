@@ -95,6 +95,30 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(git("rev-parse", "HEAD"), self.source)
         self.assertEqual(git("tag"), "v0.6.1")
 
+    def test_apple_hosts_and_simulator_architectures(self):
+        def targets(runner):
+            result = self.plan(GITHUB_EVENT_NAME="workflow_dispatch", APPLE_RUNNER=runner)
+            return {item["id"]: item for item in json.loads(result["matrix"])["include"]}
+
+        auto = targets("auto")
+        self.assertEqual(len(auto), 11)
+        for name in ("macOS-universal", "iOS-device-unsigned"):
+            self.assertTrue(auto[name]["runner"].endswith("-intel"))
+            self.assertEqual(auto[name]["alternate"], "macos-26")
+        self.assertEqual(auto["iOS-device-unsigned"]["target"], "aarch64")
+        for label in ("auto", "macos-15", "macos-26", "macos-15-intel", "macos-26-intel"):
+            selection = targets(label)
+            for arch in ("arm64", "x86_64"):
+                item = selection["iOS-simulator-" + arch]
+                for key in ("runner", "alternate"):
+                    if key in item:
+                        self.assertEqual(item[key].endswith("-intel"), arch == "x86_64")
+            if label != "auto":
+                self.assertEqual(selection["macOS-universal"]["runner"], label)
+                self.assertNotIn("alternate", selection["iOS-device-unsigned"])
+        with self.assertRaises(SystemExit):
+            targets("self-hosted")
+
     def test_explicit_tag_and_manual_build(self):
         self.assertEqual(self.plan(GITHUB_EVENT_NAME="workflow_dispatch")["publish"], "false")
         git("tag", "v0.6.1-rc.1")

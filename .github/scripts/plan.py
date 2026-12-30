@@ -53,8 +53,8 @@ targets = [
     ("android", "Android", "ubuntu-24.04", ""),
     ("linux", "Linux-x64", "ubuntu-24.04", ""),
     ("linux", "Linux-arm64", "ubuntu-24.04-arm", ""),
-    ("macos", "macOS-universal", "macos-26", ""),
-    ("ios", "iOS-device-unsigned", "macos-26", "aarch64"),
+    ("macos", "macOS-universal", "macos-26-intel", ""),
+    ("ios", "iOS-device-unsigned", "macos-15-intel", "aarch64"),
     ("ios", "iOS-simulator-arm64", "macos-26", "aarch64-sim"),
     ("ios", "iOS-simulator-x86_64", "macos-15-intel", "x86_64"),
     ("web", "Web", "ubuntu-24.04", ""),
@@ -66,12 +66,23 @@ matrix = [dict(platform=p, id=name, runner=runner, target=t)
 if not matrix:
     raise SystemExit("Unknown platform")
 apple_runner = os.environ.get("APPLE_RUNNER", "auto")
-if apple_runner != "auto":
-    if apple_runner not in ("macos-15-intel", "macos-26-intel", "macos-15", "macos-26"):
-        raise SystemExit("Unknown Apple runner")
-    for item in matrix:
-        if item["platform"] in ("macos", "ios") and not item["id"].startswith("iOS-simulator-"):
-            item["runner"] = apple_runner
+if apple_runner not in ("auto", "macos-15-intel", "macos-26-intel", "macos-15", "macos-26"):
+    raise SystemExit("Unknown Apple runner")
+
+# A failed-jobs rerun reuses prepare's outputs. Include both labels now and
+# select the alternate in runs-on, where github.run_attempt is up to date.
+for item in matrix:
+    if item["platform"] not in ("macos", "ios"):
+        continue
+    simulator = item["id"].startswith("iOS-simulator-")
+    if apple_runner != "auto" and (not simulator or
+            apple_runner.endswith("-intel") == (item["target"] == "x86_64")):
+        item["runner"] = apple_runner
+        continue
+    if simulator:
+        item["alternate"] = "macos-15" if item["target"] == "aarch64-sim" else "macos-26-intel"
+    else:
+        item["alternate"] = "macos-26"
 
 # Simulator binaries follow the host architecture in Tauri's Xcode build phase.
 # Allow a failed supplement to be retried independently of a published release.
@@ -139,6 +150,7 @@ elif reuse:
         if item["id"] in verified and item["platform"] != "web":
             item["reuse"] = True
             item["runner"] = "ubuntu-24.04"
+            item.pop("alternate", None)
 
 if publish:
     matrix = [item for item in matrix if item["id"] != "iOS-simulator-x86_64"]
