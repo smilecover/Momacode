@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { ChevronRight, Copy, FileCode2 } from '@lucide/vue'
-import { loadDetail } from '../rust-std'
-import { docUrl, guideFor, href, intro, kinds, shortcuts, signatureTips, stateAt, usage, type Catalog, type Detail, type Entry } from '../rust-std/catalog'
+import { loadDetail, type Language } from '../rust-std'
+import { docUrl, guideFor, href, intro, kinds, shortcuts, signatureTips, stateAt, usage, type Catalog, type Entry } from '../rust-std/catalog'
 import RustExternal from './RustExternal.vue'
 
-const {book,item,version,method}=defineProps<{book:Catalog,item:Entry,version:string,method?:string}>()
-const data=shallowRef<Detail>()
+const {book,item,version,method,language}=defineProps<{book:Catalog,item:Entry,version:string,method?:string,language:Language}>()
+const data=shallowRef<Awaited<ReturnType<typeof loadDetail>>>()
 const failed=ref(false)
 async function read() {
   failed.value=false
@@ -37,10 +37,15 @@ const origin = item.path.split('::')[0]
 const replacement=item.extra?.replacement && book.byId.get(item.extra.replacement)
 const deprecated = item.deprecated==='future' ? '计划弃用' : item.deprecated==='?' ? '已弃用 · 时间未知' : item.deprecated || '无弃用标注'
 const stable = item.stable || (item.unstable?'未稳定':'未单独标注')
-const headings: Record<string,string> = {
-  Examples:'用法示例', Example:'用法示例', Panics:'何时会 panic', Safety:'安全要求', Errors:'错误处理',
-  'Time complexity':'时间复杂度', 'Basic usage':'基本用法', 'Platform-specific behavior':'平台差异',
-  'The Rust Standard Library':'Rust 标准库概览', 'See also':'相关条目', Notes:'注意事项',
+const translated=computed(()=>language!=='en' && !!data.value?.zh)
+const parallel=computed(()=>translated.value && language==='both')
+function prose(original:string, index:number) {
+  const text=data.value?.zh?.[index]
+  return translated.value && typeof text==='string' ? text : original
+}
+function comments(index:number) {
+  const lines=data.value?.zh?.[index]
+  return translated.value && Array.isArray(lines) ? lines : []
 }
 const exampleModes: Record<string,string> = {
   rust:'Rust 示例', text:'示意文本', ignore:'忽略测试的示例', no_run:'仅编译示例',
@@ -68,7 +73,7 @@ async function copy(value:string, id:number) {
         <b v-if="item.flags.includes('d')">Deref 转发</b>
         <b v-if="item.unstable">实验 API</b>
         <b v-if="item.extra?.removed">历史路径</b>
-        <RustExternal v-if="!item.extra?.archived" :url="docUrl(item.id,book.version)">官方文档</RustExternal>
+        <RustExternal v-if="!item.extra?.archived" :url="docUrl(item.id,book.version)">官方原文</RustExternal>
       </div>
       <h2><code>{{ item.path }}{{ item.kind==='macro'?'!':'' }}</code></h2>
       <p class="guide-purpose"><small v-if="!item.extra && !guideFor(item)">所属库导读 · </small>{{ item.extra?.note || intro(item) }}</p>
@@ -104,8 +109,9 @@ async function copy(value:string, id:number) {
           <a v-for="other in equivalents" :key="other.id" :href="other.href">对照 {{ other.path.split('::')[0] }}</a>
         </div>
         <p v-if="importLine" class="rust-hint"><code>{{ importLine }}</code></p>
-        <p v-if="data.info" class="guide-caution">{{ data.info }}</p>
-        <p v-if="item.flags.includes('s')" class="guide-caution">调用前逐项核对 Safety 中的安全条件。仅添加 unsafe 块无法保证代码安全。</p>
+        <p v-if="language!=='en' && !data.zh && item.pack>=0" role="alert">中文文档暂时无法读取，正在显示英文原文。<button @click="read">重试</button></p>
+        <p v-if="data.info" class="guide-caution">{{ prose(data.info,0) }}<span v-if="parallel" lang="en" class="rust-original">{{ data.info }}</span></p>
+        <p v-if="item.flags.includes('s')" class="guide-caution">调用前请对照原文核实所有安全条件。仅添加 unsafe 块无法保证代码安全。</p>
         <pre v-if="data.sig" class="rust-signature">{{ data.sig }}</pre>
         <p v-for="hint in sigHints" :key="hint" class="rust-hint">{{ hint }}</p>
       </template>
@@ -136,21 +142,30 @@ async function copy(value:string, id:number) {
       </details>
     </section>
     <section v-if="data?.body.length" class="guide-description panel rust-body">
-      <div class="rust-crumbs">Rust {{ book.version }} · 官方说明与示例</div>
+      <div class="rust-crumbs">Rust {{ book.version }} · {{ translated ? '中文参考译文（含机器翻译）' : '官方英文原文' }} · 示例保留原样</div>
       <template v-for="(part,i) in data.body" :key="i">
         <template v-if="typeof part==='string'">
-          <h3 v-if="part.startsWith('## ')">{{ headings[part.slice(3)] || part.slice(3) }}</h3>
-          <p v-else><template v-for="(word,j) in part.split('\u0060')" :key="j"><code v-if="j%2">{{ word }}</code><template v-else>{{ word }}</template></template></p>
+          <component :is="part.startsWith('## ')?'h3':'p'">
+            <template v-for="(word,j) in prose(part,i+1).replace(/^## /,'').split('\u0060')" :key="j"><code v-if="j%2">{{ word }}</code><template v-else>{{ word }}</template></template>
+            <span v-if="parallel && part!==prose(part,i+1)" lang="en" class="rust-original">
+              <template v-for="(word,j) in part.replace(/^## /,'').split('\u0060')" :key="j"><code v-if="j%2">{{ word }}</code><template v-else>{{ word }}</template></template>
+            </span>
+          </component>
         </template>
         <div v-else class="guide-static">
           <div><span>{{ exampleModes[part.mode] }}</span>
             <button @click="copy(part.value,i)"><Copy />{{ copied===i?'已复制':'复制' }}</button>
           </div>
           <pre>{{ part.value }}</pre>
+          <details v-if="comments(i+1).length" class="rust-comments">
+            <summary>查看注释译文</summary>
+            <p v-for="[line,note] in comments(i+1)" :key="line"><span>第 {{ line }} 行</span>{{ note }}</p>
+          </details>
           <small v-if="copyFailed">剪贴板不可用，可选中示例手动复制。</small>
         </div>
       </template>
     </section>
+    <p v-else-if="data && !item.extra?.archived" class="rust-hint">此条目在当前文档中没有单独的说明。可查看上级条目或源码。</p>
     <p v-if="failed" role="alert">文档加载失败。<button @click="read">重试</button></p>
     <p v-else-if="!data" role="status">读取条目…</p>
     <footer>The Rust Project Contributors · MIT · 文档快照 {{ book.version }}</footer>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ArrowUpRight, Check, Download, RefreshCw, X } from '@lucide/vue'
-import { available, checkUpdates, currentVersion, download, install, installing, openRelease, toggleChecks, update } from '../updates'
+import { available, cancelDownload, checkUpdates, currentVersion, download, install, installing, openRelease, toggleChecks, update } from '../updates'
 
 defineEmits<{ dismiss: [] }>()
 const release = computed(() => update.data.release)
@@ -9,8 +9,9 @@ const checking = computed(() => update.state === 'checking')
 const percent = computed(() => Math.min(100, Math.floor(100 * update.received / (update.total || 1))))
 const status = computed(() => {
   if (checking.value) return '正在检查 GitHub 正式版…'
-  if (update.state === 'downloading') return '正在下载更新 · ' + percent.value + '%'
-  if (update.state === 'verifying') return '正在校验签名并安装…'
+  if (update.state === 'downloading') return update.cancelling ? '正在取消下载…' : '正在下载更新 · ' + percent.value + '%'
+  if (update.state === 'verifying') return download.value.apk ? '正在核对版本和 APK 签名…' : '正在校验签名并安装…'
+  if (update.state === 'downloaded') return '安装包已就绪 · v' + release.value?.version
   if (available.value) return '发现新版本 v' + release.value?.version
   if (update.state === 'error') return '检查未完成'
   return release.value ? '已是最新版本' : '查看最新正式版'
@@ -33,15 +34,20 @@ const status = computed(() => {
     <p v-if="update.state === 'error'" class="update-error" role="alert">{{ update.message }}</p>
     <template v-if="installing">
       <progress :value="update.state === 'verifying' ? 100 : percent" max="100" aria-label="下载进度"></progress>
-      <p>可关闭面板继续学习，安装时应用将重新启动。</p>
+      <template v-if="download.apk">
+        <p>{{ (update.received / 1048576).toFixed(1) }} / {{ (update.total / 1048576).toFixed(1) }} MB · 可关闭面板继续学习。</p>
+        <button v-if="update.state === 'downloading'" class="secondary" :disabled="update.cancelling" @click="cancelDownload">取消下载</button>
+      </template>
+      <p v-else>可关闭面板继续学习，安装时应用将重新启动。</p>
     </template>
     <template v-else>
       <div v-if="available && download.file" class="update-target">
         <p>{{ download.file }} · {{ (download.size / 1048576).toFixed(1) }} MB</p>
         <p v-if="download.signed">安装前会校验版本和签名。安装时应用将重新启动，请先保存练习。</p>
+        <p v-else-if="download.apk">{{ update.state === 'downloaded' ? update.message : '在应用内下载并校验 APK，再由你确认安装。首次更新可能需要允许本应用安装软件。' }}</p>
         <p v-else>将打开 GitHub 下载安装包。下载完成后请通过系统安装。</p>
-        <button class="primary" :disabled="checking" @click="download.signed ? install() : openRelease(download.file)">
-          <Download />{{ download.signed ? '下载并安装' : '下载安装包' }}
+        <button class="primary" :disabled="checking" @click="download.signed || download.apk ? install() : openRelease(download.file)">
+          <Download />{{ update.state === 'downloaded' ? '继续安装' : download.signed || download.apk ? '下载并安装' : '下载安装包' }}
         </button>
       </div>
       <button v-else-if="available" class="primary" @click="openRelease()">查看新版下载选项<ArrowUpRight /></button>

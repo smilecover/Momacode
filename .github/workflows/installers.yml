@@ -146,6 +146,7 @@ jobs:
         if: matrix.platform == 'web'
         run: |
           pnpm run test:handbook
+          node scripts/check-updates.mjs
           pnpm build
           mkdir -p out
           test -s dist/index.html

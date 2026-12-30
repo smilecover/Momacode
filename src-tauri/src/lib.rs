@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+mod apk;
 #[cfg(desktop)]
 mod exercise;
 mod updates;
@@ -67,8 +69,14 @@ pub fn run() {
             exercise::rust_exercise,
             exercise::c_exercise
         ]);
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(apk::plugin());
     #[cfg(mobile)]
     let builder = builder.invoke_handler(tauri::generate_handler![
+        #[cfg(target_os = "android")]
+        apk::install_apk,
+        #[cfg(target_os = "android")]
+        apk::cancel_apk,
         open_rust_reference,
         updates::release_asset,
         updates::open_release,

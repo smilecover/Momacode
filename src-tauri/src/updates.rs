@@ -46,10 +46,7 @@ pub fn open_release(
             {
                 return Err("版本号无效".into());
             }
-            if file.is_empty()
-                || !(file == release_asset()
-                    || cfg!(target_os = "android") && file == "Android-universal.apk")
-            {
+            if file.is_empty() || file != release_asset() || cfg!(target_os = "android") {
                 return Err("安装包与平台不匹配".into());
             }
             format!("{RELEASES}/download/v{v}/Momacode-{v}-{file}")

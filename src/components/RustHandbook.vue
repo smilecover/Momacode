@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { ArrowLeft, ChevronDown, History, Layers, ListFilter, Search, X } from '@lucide/vue'
-import { loadCatalog, releaseText } from '../rust-std'
+import { languages, loadCatalog, releaseText, type Language } from '../rust-std'
 import { kinds, modes, type Catalog, type Mode } from '../rust-std/catalog'
 import RustArticle from './RustArticle.vue'
 import RustExternal from './RustExternal.vue'
@@ -19,6 +19,13 @@ const mode=ref<Mode>('all')
 const expanded=ref(false)
 const showNotes=ref(false)
 const notes=ref('')
+const language=ref<Language>('zh')
+const preference='momacode:rust-doc-language'
+try {
+  const saved=localStorage.getItem(preference)
+  if(saved==='en'||saved==='both') language.value=saved
+} catch { /* Storage can be disabled. */ }
+watch(language,value=>{try { localStorage.setItem(preference,value) } catch { /* Session only. */ }})
 const limit=ref(50)
 const rail=ref<HTMLElement>()
 const item=computed(()=>book.value?.lookup(props.selected))
@@ -54,13 +61,13 @@ function goFirst() {
 }
 watch(results,()=>{ limit.value=50; rail.value?.scrollTo(0,0) })
 watch(()=>props.selected,()=>{ expanded.value=showNotes.value=false })
-watch([showNotes,release],async ([open,i],_,onCleanup)=>{
+watch([showNotes,release,language],async ([open,i,lang],_,onCleanup)=>{
   if(!open || i<0) return
   let active=true
   onCleanup(()=>{active=false})
   notes.value=''
   try {
-    const value=await releaseText(i)
+    const value=await releaseText(i,lang)
     if(active) notes.value=value
   } catch { if(active) notes.value='未能读取发行记录，收起后可重试。' }
 })
@@ -72,6 +79,9 @@ watch([showNotes,release],async ([open,i],_,onCleanup)=>{
       <a href="#rust/catalog" aria-label="返回课程"><ArrowLeft />课程目录</a>
       <h1>Rust 标准库</h1>
       <span v-if="book" class="rust-edition">文档 {{ book.version }} · {{ book.date }}</span>
+      <div class="guide-languages" role="group" aria-label="文档语言">
+        <button v-for="(label,id) in languages" :key="id" :aria-pressed="language===id" @click="language=id">{{ label }}</button>
+      </div>
     </div>
     <p v-if="error" role="alert">无法读取标准库索引。<button class="secondary" @click="init">重新加载</button></p>
     <p v-else-if="!book" role="status">正在读取离线索引…</p>
@@ -91,7 +101,7 @@ watch([showNotes,release],async ([open,i],_,onCleanup)=>{
           <RustExternal v-if="/^1\.\d+\.\d+$/.test(version)" :url="'https://doc.rust-lang.org/'+version+'/std/'">该版标准库</RustExternal>
           <button aria-label="关闭记录" @click="showNotes=false"><X /></button>
         </div>
-        <p>Rust 官方发行说明 · 共 {{ book.releases.length }} 版。早期版本或未收录的变化请查阅原文。</p>
+        <p>Rust 发行说明 · 共 {{ book.releases.length }} 版。{{ language==='en'?'英文原文':'中文为辅助翻译，可切换英文原文核对。' }}</p>
         <pre :key="version" tabindex="0">{{ notes || '读取中…' }}</pre>
       </section>
       <div class="guide-layout">
@@ -130,7 +140,7 @@ watch([showNotes,release],async ([open,i],_,onCleanup)=>{
             </div>
           </div>
         </aside>
-        <RustArticle v-if="item" :key="selected || item.id" :book="book" :item="item" :version="version" :method="selected?.split('!')[1]" />
+        <RustArticle v-if="item" :key="selected || item.id" :book="book" :item="item" :version="version" :language="language" :method="selected?.split('!')[1]" />
         <div v-else class="guide-description panel">没有找到该路径。<a href="#rust/tags">返回标准库首页</a></div>
       </div>
     </template>

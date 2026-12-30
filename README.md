@@ -123,7 +123,9 @@ mid 3 25
 
 从 Rust 首页、目录或练习进入「标准库手册」（`#rust/tags`）。课堂会列出示例涉及的常用类型。按 `Ctrl+K` 可搜 `Vec::push`、`Arc::clone`、`std::io::Error::other` 或「文件」。从类型页展开成员或特征实现，查看签名和示例。先阅读安全条件，部分官方示例故意触发编译错误或 panic。
 
-离线正文基于 [Rust 1.101.0](https://doc.rust-lang.org/1.101.0/std/)（2026-12-24）的 x86_64 Linux rustdoc 分发包。包括 std、core、alloc 的 53,170 个公开文档条目，按路径计数，重导出和解引用转发可能指向同一 API。另有 75,794 条特征实现声明。库、模块和常用 API 提供中文导读，官方正文和发行说明保留英文。条目按需解压，可从手册跳转官方文档和源码。原文遵循 [Rust MIT 许可](public/rust-std/LICENSE-MIT.txt)。
+离线正文基于 [Rust 1.101.0](https://doc.rust-lang.org/1.101.0/std/)（2026-12-24）的 x86_64 Linux rustdoc 分发包。包括 std、core、alloc 的 53,170 个公开文档条目，按路径计数，重导出和解引用转发可能指向同一 API。另有 75,794 条特征实现声明。正文、平台与弃用提示、发行说明默认显示中文，可切换中英对照或英文原文，偏好保存在本机。条目按需解压，代码和签名保留原样。译文含机器翻译，涉及安全条件时请核对英文原文。未提供独立正文的条目可查阅上级条目。原文遵循 [Rust MIT 许可](public/rust-std/LICENSE-MIT.txt)。
+
+维护译文时，在项目根目录执行 `node scripts/rust-std/chinese.mjs export src-tauri/target/zh-old.json` 导出原文与译文。更新英文快照后用同一脚本的 `template src-tauri/target/zh-new.json` 命令生成新模板。按原文复用已有翻译，补齐变化段落后用 `import src-tauri/target/zh-new.json` 生成 `public/rust-std/zh`，再运行 `pnpm run test:handbook` 检查快照与译文。正常构建和阅读无需翻译服务或模型。
 
 切换对照版本可查看 0.1 至 1.101.0 的 159 份[发行记录](https://github.com/rust-lang/rust/blob/1.101.0/RELEASES.md)。稳定引入和 const 时间来自 rustdoc，按当前路径的上级版本估算可用性。弃用、移除、撤销弃用分别记录。当前文档没有完整的历史删除清单，旧路径和隐藏 API 的补充记录见 [history.ts](src/rust-std/history.ts)。未标注的时间保留未知。筛选不会重建历史签名、每个目标平台或每个 nightly 的快照。
 
@@ -185,7 +187,7 @@ mid 3 25
 
 - 默认在界面加载后延迟检查 GitHub 最新正式版，成功后缓存 12 小时。失败后自动检查暂停 1 小时，仍可手动重试。检查只读取版本和文件信息，无需上传代码或学习记录。安装包在确认后才下载。
 - Windows 安装版、macOS 和 Linux AppImage 在安装前校验更新签名及签名绑定的版本号。请先保存练习，安装时应用会退出或重启。Windows 便携版如需保持便携使用方式，请从发布页下载对应 ZIP。
-- Android 按设备架构选择 APK，必要时回退到通用包。Android、DEB、RPM 通过系统浏览器下载后使用系统安装流程。iOS 与网页端提供发布页入口。
+- 从 0.8.3 起，Android 按设备架构选择 APK，必要时回退到通用包。在应用内下载到私有缓存，支持进度显示和取消。安装前检查文件长度、GitHub 发布的 SHA-256、包名、版本及当前签名证书。由系统提示确认安装。首次授权后返回点「继续安装」，已校验的缓存文件可复用。旧版更新到 0.8.3 仍需在浏览器中下载一次。DEB 和 RPM 使用浏览器下载，iOS 与网页端提供发布页入口。
 - 正式版发布任务会使用独立的更新签名密钥生成 `latest.json`。签名私钥和密码分别保存在仓库 Secrets 的 `MOMACODE_UPDATER_PRIVATE_KEY`、`MOMACODE_UPDATER_PASSWORD`，只有公钥写入应用配置。请保留签名备份，替换密钥会影响已安装版本的升级。
 
 ## 平台与安装包

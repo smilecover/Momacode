@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { runnerImport } from 'vite'
 import { date, version } from './rust-std/archive.mjs'
+import { chinese } from './rust-std/chinese.mjs'
 
 const {module:{catalog,decodeId,docUrl,stateAt,intro,kinds,shortcuts}}=await runnerImport('./src/rust-std/catalog.ts')
 const dir='public/rust-std/'
@@ -54,6 +55,7 @@ for(const item of book.items){
   }
 }
 assert.equal(docs.size,53170)
+chinese()
 assert.ok(impls>=75000 && blocks>=19000)
 for (const [q,id] of Object.entries(shortcuts)) assert.equal(book.search(q)[0].id,id)
 const top=q=>book.search(q)[0]
